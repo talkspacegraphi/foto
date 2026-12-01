@@ -207,7 +207,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <header class="top">
  <a class="brand" href="#/" data-nav>Фото</a>
- <button class="btn pri up" id="upBtn" aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
+ <button class="btn pri up" id="upBtn" hidden aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
  <div class="hr">
   <button class="btn ib" id="thBtn" aria-label="Тема"></button>
   <button class="btn ib" id="stBtn" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -244,8 +244,8 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <div class="sb">
   <div class="row"><span>Тема</span><div class="seg" id="setTheme"><button data-t="dark">Тёмная</button><button data-t="light">Светлая</button></div></div>
   <div class="row"><span>Цвет</span><div class="sw" id="setAcc"></div></div>
-  <div class="row"><span>Хвосты загрузок</span><button class="btn" id="clnBtn">Очистить</button></div>
   <div class="row"><span>Снег</span><button class="tg" id="setSnow" role="switch" aria-checked="false" aria-label="Снег"><i></i></button></div>
+  <div class="row" id="ownerRow"></div>
  </div>
 </div></div>
 
@@ -261,6 +261,14 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAX=5*1024**3, PART=16*1024*1024, CONC=6, STRIP_MAX=300*1024*1024;
 let code=localStorage.getItem('foto_code')||'', cur={view:'home',album:null}, stage=[], target=null, busy=false, tt;
+const isOwner=()=>!!code;
+function syncOwnerUI(){
+ const on=isOwner();
+ const up=$('#upBtn'); if(up) up.hidden=!on;
+ const row=$('#ownerRow'); if(row) row.innerHTML=on
+  ?`<span>Владелец</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="clnBtn">Очистить хвосты</button><button class="btn" id="logoutBtn">Выйти</button></div>`
+  :`<span>Владелец</span><button class="btn" id="loginBtn">Войти</button>`;
+}
 
 /* настройки */
 const PREFS=JSON.parse(localStorage.getItem('foto_prefs')||'{}');
@@ -282,12 +290,14 @@ function kindOf(name='',mime=''){
 const slug=(n,mime)=>{let s=n.toLowerCase().replace(/[^a-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(-120)||'file';if(!/\.[a-z0-9]{2,5}$/.test(s))s+='.'+((mime.split('/')[1]||'bin').replace(/[^a-z0-9]/g,'').slice(0,4)||'bin');return s};
 const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{try{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))}catch(e){return''}};
-const newFolder=t=>{const id=Date.now().toString(36).padStart(8,'0')+Math.random().toString(36).slice(2,5).padEnd(3,'0');return t?id+'_'+b64e(t.slice(0,60)):id};
-function parseFolder(f){const i=f.indexOf('_'),id=i<0?f:f.slice(0,i),time=parseInt(id.slice(0,8),36)||0;return{time,title:(i<0?'':b64d(f.slice(i+1)))||'Альбом от '+new Date(time).toLocaleDateString('ru',{day:'numeric',month:'long'})}}
+const translit={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+const urlSlug=s=>{let r='';for(const ch of String(s||'').toLowerCase())r+=Object.prototype.hasOwnProperty.call(translit,ch)?translit[ch]:/[a-z0-9]/.test(ch)?ch:'-';return r.replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,48)};
+const newFolder=t=>{const s=urlSlug(t),rnd=Math.random().toString(36).slice(2,6);return s?s+'-'+rnd:Date.now().toString(36).padStart(8,'0')+Math.random().toString(36).slice(2,5).padEnd(3,'0')};
+function parseFolder(f){const i=f.indexOf('_');if(i>0){const id=f.slice(0,i),time=parseInt(id.slice(0,8),36)||0;return{time,title:b64d(f.slice(i+1))||'Альбом от '+new Date(time).toLocaleDateString('ru',{day:'numeric',month:'long'})}}const time=parseInt(f.slice(0,8),36);if(time>1e9&&time<2e12)return{time,title:'Альбом от '+new Date(time).toLocaleDateString('ru',{day:'numeric',month:'long'})};const name=f.replace(/-[a-z0-9]{3,6}$/,'').replace(/-/g,' ').trim();return{time:0,title:name?name[0].toUpperCase()+name.slice(1):'Альбом'}}
 const mediaUrl=(key,dl)=>API+'/m/'+key.split('/').map(enc).join('/')+(dl?'?download=1':'');
 const PAGE=location.origin+location.pathname;
-const pageLink=key=>PAGE+'#/f/'+key;
-const albumLink=f=>PAGE+'#/a/'+f;
+const pageLink=key=>PAGE+'#/photo/'+key.split('/').map(enc).join('/');
+const albumLink=(f,t)=>{const s=urlSlug(t||parseFolder(f).title);return PAGE+'#/album/'+enc(f)+(s&&s!=='albom'&&s!=='album'?'\/'+enc(s):'')};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function toast(t){const e=$('#toast');e.innerHTML=ic('ok')+'<span>'+safe(t)+'</span>';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800)}
@@ -322,9 +332,11 @@ const VIEWS={home:'#vHome',album:'#vAlbum',file:'#vFile'};
 function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null};scrollTo(0,0)}
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
- const [kind,folder,...rest]=location.hash.replace(/^#\/?/,'').split('/');
- if(kind==='f'&&folder&&rest.length)return showFile(folder+'/'+rest.join('/'));
- if(kind==='a'&&folder)return showAlbum(folder);
+ const h=location.hash.replace(/^#\/?/,'');
+ if(h==='login'||h==='owner'){setView('home');document.title='Фото';openSet();if(!isOwner())ownerLogin();return}
+ const [kind,folder,...rest]=h.split('/');
+ if((kind==='f'||kind==='photo'||kind==='file')&&folder&&rest.length)return showFile(folder+'/'+rest.join('/'));
+ if((kind==='a'||kind==='album')&&folder)return showAlbum(folder);
  setView('home');document.title='Фото';
 }
 async function showAlbum(folder){
@@ -333,14 +345,19 @@ async function showAlbum(folder){
  document.title=info.title+' — Фото';
  if(document.activeElement!==ttl)ttl.textContent=info.title;
  $('#aMeta').textContent=seed.length?'':'Загружаю…';
- $('#aActs').innerHTML=`<button class="btn" data-open="pick">${ic('plus')}Добавить</button><button class="btn pri" data-copy="${safe(albumLink(folder))}" data-msg="Ссылка на альбом скопирована">${ic('link')}Ссылка на альбом</button>`;
+ const drawActs=(title)=>{
+  $('#aActs').innerHTML=(isOwner()?`<button class="btn" data-open="pick">${ic('plus')}Добавить</button>`:``)+`<button class="btn pri" data-copy="${safe(albumLink(folder,title))}" data-msg="Ссылка на альбом скопирована">${ic('link')}Поделиться альбомом</button>`;
+ };
+ drawActs(info.title);
  const render=(items,title)=>{
   if(cur.album!==folder)return;
-  if(document.activeElement!==ttl)ttl.textContent=title||info.title;
-  ttl.dataset.v=title||info.title;document.title=(title||info.title)+' — Фото';
+  const t=title||info.title;
+  if(document.activeElement!==ttl)ttl.textContent=t;
+  ttl.dataset.v=t;document.title=t+' — Фото';
   const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
   $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
   $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
+  if(title)drawActs(title);
  };
  if(seed.length)render(seed,'');
  try{
@@ -354,7 +371,7 @@ async function showAlbum(folder){
 async function showFile(key){
  setView('file');
  const folder=key.includes('/')?key.split('/')[0]:null;
- $('#fBack').href=folder?'#/a/'+folder:'#/';$('#fBack span').textContent=folder?'К альбому':'На главную';
+ $('#fBack').href=folder?'#/album/'+enc(folder):'#/';$('#fBack span').textContent=folder?'К альбому':'На главную';
  const st=$('#stage');st.innerHTML='<div class="spin"></div>';
  $('#fName').textContent='';$('#fMeta').textContent='';$('#fActs').innerHTML='';
  let x=null;try{x=await api('/api/meta?key='+enc(key))}catch(e){}
@@ -382,12 +399,29 @@ function stageFiles(files,t){
  for(const f of files){const k=kindOf(f.name,f.type);if(k==='file')continue;if(f.size>MAX){big++;continue}ok.push(f)}
  if(big)toast('Некоторые файлы больше 5 ГБ и пропущены');
  if(!ok.length){if(!big)toast('Этот формат не поддерживается');return}
- if(!code){const c=prompt('Код загрузки');if(!c||!c.trim())return;code=c.trim();localStorage.setItem('foto_code',code)}
+ if(!isOwner()){status('Загрузка доступна только владельцу',1);return}
  target=t;stage=ok.map(f=>({file:f,type:kindOf(f.name,f.type)}));
  upload();
 }
 
 /* upload: multipart через Worker → R2/B2, части по 16 МБ, 3 параллельно */
+// Отправка части напрямую в B2 по подписанной ссылке; onDelta получает прирост байт (может быть отрицательным при повторе)
+function putPart(url,blob,sig,onDelta){
+ return new Promise((res,rej)=>{
+  const x=new XMLHttpRequest();x.open('PUT',url);
+  let rep=0;
+  const bad=err=>{onDelta(-rep);rej(err)};
+  x.upload.onprogress=e=>{onDelta(e.loaded-rep);rep=e.loaded};
+  x.onload=()=>{
+   if(x.status>=200&&x.status<300){onDelta(blob.size-rep);rep=blob.size;res(x.getResponseHeader('etag'))}
+   else bad(Object.assign(new Error('Часть не загружена '+x.status),{status:x.status}));
+  };
+  x.onerror=()=>bad(new Error('Нет связи с хранилищем'));
+  const ab=()=>{x.abort();bad(new DOMException('Aborted','AbortError'))};
+  if(sig){if(sig.aborted)return ab();sig.addEventListener('abort',ab,{once:true})}
+  x.send(blob);
+ });
+}
 async function uploadFile(key,file,muted,name,onBytes,sig){
  const ct=file.type||'application/octet-stream';
  const c=await api('/api/upload/create',{method:'POST',body:{key,contentType:ct,size:file.size,muted,name},signal:sig});
@@ -395,13 +429,14 @@ async function uploadFile(key,file,muted,name,onBytes,sig){
  const worker=async()=>{
   while(next<n){
    const i=next++,chunk=file.slice(i*PART,Math.min(file.size,(i+1)*PART));
-   const url=`/api/upload/part?key=${enc(key)}&uploadId=${enc(c.uploadId)}&n=${i+1}`;
-   let p,tries=0;
+   let etag,tries=0;
    for(;;){
-    try{p=await api(url,{method:'PUT',body:chunk,raw:true,signal:sig});break}
-    catch(e){if(sig?.aborted||e.status===401||++tries>=4)throw e;await sleep(700*tries)}
+    try{
+     const su=await api('/api/upload/sign',{method:'POST',body:{key,uploadId:c.uploadId,n:i+1},signal:sig});
+     etag=await putPart(su.url,chunk,sig,onBytes);break;
+    }catch(e){if(sig?.aborted||e.status===401||++tries>=4)throw e;await sleep(700*tries)}
    }
-   parts[i]={partNumber:i+1,etag:p.etag};onBytes(chunk.size);
+   parts[i]={partNumber:i+1,etag};
   }
  };
  try{
@@ -424,9 +459,7 @@ async function upload(){
   try{
    const key=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'-'+slug(s.file.name,s.file.type);
    show();
-   let last=0;
-   await uploadFile(key,s.file,false,s.file.name.slice(0,200),n=>{sent+=n-last;last=n;show()},ctl.signal);
-   sent+=s.file.size-last;
+   await uploadFile(key,s.file,false,s.file.name.slice(0,200),d=>{sent+=d;show()},ctl.signal);
    const t=s.file.type||'';
    done.push({key,label:s.file.name.slice(0,200),type:t.startsWith('video')?'video':t.startsWith('audio')?'audio':'image',size:s.file.size,muted:false});
   }catch(e){
@@ -439,7 +472,7 @@ async function upload(){
  if(!done.length)return;
  if(fails)status('Не загружено файлов: '+fails,1);
  fresh={folder,items:done};
- go('#/a/'+folder);
+ go('#/album/'+enc(folder));
 }
 
 const ttl=$('#aTitle');
@@ -455,19 +488,19 @@ ttl.onblur=()=>{const t=ttl.textContent.trim().slice(0,100);if(!cur.album)return
 
 
 /* input */
-const pick=()=>$('#file').click();
+const pick=()=>{if(!isOwner())return;$('#file').click()};
 const tgt=()=>cur.view==='album'?cur.album:null;
 $('#upBtn').onclick=pick;
 $('#drop').onclick=pick;
 $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
 $('#file').onchange=e=>{stageFiles([...e.target.files],tgt());e.target.value=''};
 let dc=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
-addEventListener('dragenter',e=>{if(hasFiles(e)){dc++;$('#veil').hidden=false}});
+addEventListener('dragenter',e=>{if(isOwner()&&hasFiles(e)){dc++;$('#veil').hidden=false}});
 addEventListener('dragleave',e=>{if(hasFiles(e)&&--dc<=0){dc=0;$('#veil').hidden=true}});
 addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
-addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;$('#veil').hidden=true;stageFiles([...e.dataTransfer.files],tgt())});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;$('#veil').hidden=true;if(isOwner())stageFiles([...e.dataTransfer.files],tgt())});
 addEventListener('paste',e=>{
- if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(!isOwner()||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
  const fs=[...(e.clipboardData?.items||[])].map(i=>i.kind==='file'?i.getAsFile():null).filter(Boolean);
  if(fs.length){e.preventDefault();stageFiles(fs.map((f,i)=>f.name?f:new File([f],'screenshot-'+Date.now()+'-'+i+'.'+(f.type.split('/')[1]||'png'),{type:f.type})),tgt())}
 });
@@ -490,6 +523,7 @@ function drawSettings(){
  document.querySelectorAll('#setTheme [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===prefs.theme));
  $('#setAcc').innerHTML=ACCENTS.map((a,i)=>`<button data-a="${i}" aria-label="${a.n}" title="${a.n}" class="${i===prefs.accent?'on':''}" style="--c:${a.c||(prefs.theme==='light'?'#000':'#fff')}"></button>`).join('');
  $('#setSnow').setAttribute('aria-checked',prefs.snow);
+ syncOwnerUI();
 }
 const cv=$('#snow'),cx=cv.getContext('2d');let snowRAF=0,flakes=[];
 function mkFlake(y){return{x:Math.random()*innerWidth,y,r:.6+Math.random()*1.1,vy:.12+Math.random()*.3,ph:Math.random()*6.28,sp:.15+Math.random()*.3,a:.3+Math.random()*.5}}
@@ -512,10 +546,17 @@ function setSnow(){
 addEventListener('resize',()=>{if(prefs.snow)sizeCv()});
 let setTimer;
 async function cleanupUploads(){
- if(!code){const c=prompt('Код загрузки');if(!c||!c.trim())return;code=c.trim();localStorage.setItem('foto_code',code)}
+ if(!isOwner())return;
  try{const d=await api('/api/cleanup',{method:'POST',body:{}});status('Удалено незавершённых загрузок: '+d.removed)}
- catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}status('Ошибка: '+e.message,1)}
+ catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code');syncOwnerUI()}status('Ошибка: '+e.message,1)}
 }
+async function ownerLogin(){
+ const c=prompt('Код владельца');if(!c||!c.trim())return;
+ const prev=code;code=c.trim();
+ try{await api('/api/auth');localStorage.setItem('foto_code',code);syncOwnerUI();status('Вход выполнен');if(cur.view==='album'&&cur.album)showAlbum(cur.album)}
+ catch(e){code=prev;if(isOwner())localStorage.setItem('foto_code',code);else localStorage.removeItem('foto_code');syncOwnerUI();status(e.status===401?'Неверный код':'Ошибка: '+e.message,1)}
+}
+function ownerLogout(){code='';localStorage.removeItem('foto_code');syncOwnerUI();status('Вы вышли');if(cur.view==='album'&&cur.album)showAlbum(cur.album)}
 const openSet=()=>{clearTimeout(setTimer);const o=$('#setOv');o.classList.remove('out');drawSettings();o.hidden=false};
 const closeSet=()=>{const o=$('#setOv');if(o.hidden||o.classList.contains('out'))return;o.classList.add('out');setTimer=setTimeout(()=>{o.hidden=true;o.classList.remove('out')},280)};
 $('#stBtn').onclick=openSet;
@@ -529,6 +570,8 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('#setTheme [data-t]');if(t){prefs.theme=t.dataset.t;applyPrefs();drawSettings();return}
  const ac=e.target.closest('#setAcc [data-a]');if(ac){prefs.accent=+ac.dataset.a;applyPrefs();drawSettings();return}
  if(e.target.closest('#clnBtn')){cleanupUploads();return}
+ if(e.target.closest('#loginBtn')){ownerLogin();return}
+ if(e.target.closest('#logoutBtn')){ownerLogout();return}
  if(e.target.closest('#setSnow')){prefs.snow=!prefs.snow;applyPrefs();drawSettings();return}
  const c=e.target.closest('[data-copy]');if(c){e.preventDefault();copy(c.dataset.copy,c.dataset.msg);return}
   const o=e.target.closest('[data-open]');if(o){pick();return}
@@ -539,6 +582,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeSet()});
 addEventListener('hashchange',route);
 applyPrefs();
 drawSettings();
+syncOwnerUI();
 route();
 </script>
 </body>
