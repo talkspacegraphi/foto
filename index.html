@@ -468,14 +468,14 @@ function route(){
  if((kind==='f'||kind==='photo'||kind==='file')&&token&&rest.length)return showFile(decodeURIComponent(token)+'/'+rest.map(decodeURIComponent).join('/'));
  if((kind==='a'||kind==='album')&&token){
   const folder=parseAlbumToken(token);
-  if(!folder){setView('home');document.title='Фото';$('#homeEmpty').textContent='Альбом не найден. Ссылка повреждена или устарела.';renderRecent();return}
+  if(!folder){setView('home');document.title='Фото';status('Альбом не найден. Ссылка повреждена или устарела.',1);renderRecent();return}
   if(fPart){
    const fk=b64d(fPart);
    if(fk&&fk.startsWith(folder+'/'))return showFile(fk);
   }
   return showAlbum(folder);
  }
- setView('home');document.title='Фото';$('#homeEmpty').textContent='Загрузите фото, видео или аудио и получите ссылку.';renderRecent();
+ setView('home');document.title='Фото';renderRecent();
 }
 async function showAlbum(folder){
  setView('album');cur.album=folder;touchAlbumEntry(folder);const info=parseFolder(folder);
@@ -752,6 +752,7 @@ ttl.onblur=()=>{const t=ttl.textContent.trim().slice(0,100);if(!cur.album)return
 
 /* input */
 const pick=()=>$('#file').click();
+const tgt=()=>cur.view==='album'?cur.album:null;
 $('#upBtn').onclick=pick;
 $('#drop').onclick=pick;
 $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
