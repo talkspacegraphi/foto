@@ -244,6 +244,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <div class="sb">
   <div class="row"><span>Тема</span><div class="seg" id="setTheme"><button data-t="dark">Тёмная</button><button data-t="light">Светлая</button></div></div>
   <div class="row"><span>Цвет</span><div class="sw" id="setAcc"></div></div>
+  <div class="row"><span>Хвосты загрузок</span><button class="btn" id="clnBtn">Очистить</button></div>
   <div class="row"><span>Снег</span><button class="tg" id="setSnow" role="switch" aria-checked="false" aria-label="Снег"><i></i></button></div>
  </div>
 </div></div>
@@ -510,6 +511,11 @@ function setSnow(){
 }
 addEventListener('resize',()=>{if(prefs.snow)sizeCv()});
 let setTimer;
+async function cleanupUploads(){
+ if(!code){const c=prompt('Код загрузки');if(!c||!c.trim())return;code=c.trim();localStorage.setItem('foto_code',code)}
+ try{const d=await api('/api/cleanup',{method:'POST',body:{}});status('Удалено незавершённых загрузок: '+d.removed)}
+ catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}status('Ошибка: '+e.message,1)}
+}
 const openSet=()=>{clearTimeout(setTimer);const o=$('#setOv');o.classList.remove('out');drawSettings();o.hidden=false};
 const closeSet=()=>{const o=$('#setOv');if(o.hidden||o.classList.contains('out'))return;o.classList.add('out');setTimer=setTimeout(()=>{o.hidden=true;o.classList.remove('out')},280)};
 $('#stBtn').onclick=openSet;
@@ -522,6 +528,7 @@ document.addEventListener('click',e=>{
  if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();go(a.getAttribute('href'));return}
  const t=e.target.closest('#setTheme [data-t]');if(t){prefs.theme=t.dataset.t;applyPrefs();drawSettings();return}
  const ac=e.target.closest('#setAcc [data-a]');if(ac){prefs.accent=+ac.dataset.a;applyPrefs();drawSettings();return}
+ if(e.target.closest('#clnBtn')){cleanupUploads();return}
  if(e.target.closest('#setSnow')){prefs.snow=!prefs.snow;applyPrefs();drawSettings();return}
  const c=e.target.closest('[data-copy]');if(c){e.preventDefault();copy(c.dataset.copy,c.dataset.msg);return}
   const o=e.target.closest('[data-open]');if(o){pick();return}
