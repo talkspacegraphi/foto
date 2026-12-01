@@ -417,6 +417,7 @@ const mediaUrl=(key,dl,q)=>{let u=API+'/m/'+key.split('/').map(enc).join('/');co
 const PAGE=location.origin+location.pathname;
 const albumId=f=>b64e(f);
 const fileId=key=>b64e(key.split('/').slice(1).join('/'));
+const FOLDER_RE=/^[A-Za-z0-9_-]{1,200}$/;
 const ALB_KEY='foto_albums';
 const getAlbums=()=>{try{return JSON.parse(localStorage.getItem(ALB_KEY)||'[]')}catch(e){return[]}};
 const saveAlbumEntry=(folder,title)=>{
@@ -445,12 +446,19 @@ const renderRecent=()=>{
  list.querySelectorAll('[data-rm-folder]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();removeAlbumEntry(b.dataset.rmFolder);renderRecent()});
 };
 const albumLink=(f,t)=>{const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return '#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id};
+const albumPageLink=(f,t)=>PAGE+albumLink(f,t);
 const pageLink=(key,t)=>{const f=key.includes('/')?key.split('/')[0]:'';if(f){const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return PAGE+'#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id+'#'+fileId(key)}return PAGE+'#/f/'+key.split('/').map(enc).join('/')};
-const parseAlbumToken=tok=>{if(!tok)return'';let f=b64d(tok);if(f&&f.includes('/'))return''; // not a folder
-  if(f)return f;
-  const i=tok.lastIndexOf('-');if(i>0){f=b64d(tok.slice(i+1));if(f)return f}
-  // legacy: maybe raw encoded folder
-  try{const dec=decodeURIComponent(tok);if(dec)return dec}catch(e){}return tok};
+const parseAlbumToken=tok=>{
+ if(!tok)return'';
+ const tryDec=s=>{const f=b64d(s);return f&&FOLDER_RE.test(f)?f:''};
+ let f=tryDec(tok); if(f)return f;
+ for(let i=0;i<tok.length;i++){
+  if(tok[i]!=='-')continue;
+  f=tryDec(tok.slice(i+1)); if(f)return f;
+ }
+ try{const dec=decodeURIComponent(tok);if(FOLDER_RE.test(dec))return dec}catch(e){}
+ return FOLDER_RE.test(tok)?tok:'';
+};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function toast(t){const e=$('#toast');e.innerHTML=ic('ok')+'<span>'+safe(t)+'</span>';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800)}
@@ -517,7 +525,7 @@ async function showAlbum(folder){
  if(document.activeElement!==ttl)ttl.textContent=info.title;
  $('#aMeta').textContent=seed.length?'':'Загружаю…';
  const drawActs=(title)=>{
-  const link=safe(albumLink(folder));
+  const link=safe(albumPageLink(folder,title||info.title));
   $('#aActs').innerHTML=(isOwner()?`<button class="btn" data-open="pick">${ic('plus')}Добавить</button>`:``)
    +`<button class="ibtn" data-copy="${link}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>`;
  };
@@ -531,7 +539,10 @@ async function showAlbum(folder){
   const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
   $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
   $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
-  if(title)drawActs(title);
+  if(title){
+   drawActs(title);
+   if(cur.album===folder&&!cur.fileKey&&location.hash.startsWith('#/a/')) history.replaceState(null,'',albumLink(folder,title));
+  }
  };
  if(seed.length)render(seed,'');
  try{
@@ -764,7 +775,15 @@ async function upload(){
 const ttl=$('#aTitle');
 async function saveTitle(folder,t){
  if(!code){const c=prompt('Код загрузки');if(!c||!c.trim()){ttl.textContent=ttl.dataset.v;return}code=c.trim();localStorage.setItem('foto_code',code)}
- try{await api('/api/album/rename',{method:'POST',body:{folder,title:t}});ttl.dataset.v=t;document.title=t+' — Фото';touchAlbumEntry(folder,t);status('Название сохранено')}
+ try{
+  await api('/api/album/rename',{method:'POST',body:{folder,title:t}});
+  ttl.dataset.v=t;document.title=t+' — Фото';touchAlbumEntry(folder,t);
+  if(cur.album===folder){
+   const b=$('#aActs [data-copy]'); if(b) b.dataset.copy=albumPageLink(folder,t);
+   history.replaceState(null,'',albumLink(folder,t));
+  }
+  status('Название сохранено');
+ }
  catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}ttl.textContent=ttl.dataset.v;status('Ошибка: '+e.message,1)}
 }
 ttl.onfocus=()=>{ttl.dataset.v=ttl.textContent};
