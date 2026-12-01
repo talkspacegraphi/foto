@@ -362,6 +362,8 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAX=5*1024**3, PART=16*1024*1024, CONC=6, STRIP_MAX=300*1024*1024;
 let code=localStorage.getItem('foto_code')||'', unlocked=false, cur={view:'home',album:null}, stage=[], target=null, busy=false, tt;
+let owner=localStorage.getItem('foto_owner')||'';
+if(!owner){owner=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem('foto_owner',owner)}catch(e){}}
 const isOwner=()=>!!code;
 function syncOwnerUI(){
  const on=isOwner();
@@ -471,7 +473,7 @@ async function delFile(key,label){
 }
 
 async function api(path,o={}){
- const headers={'x-code':code};let body=o.body;
+ const headers={'x-code':code,'x-owner':owner};let body=o.body;
  if(o.raw)headers['content-type']='application/octet-stream';
  else if(o.body!==undefined){headers['content-type']='application/json';body=JSON.stringify(o.body)}
  const r=await fetch(API+path,{method:o.method||'GET',headers,body,signal:o.signal});
