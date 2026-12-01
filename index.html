@@ -61,6 +61,23 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .dic .i{width:28px;height:28px}
 .drop b{display:block;font-size:18px;font-weight:800}.drop span{color:var(--mut);font-size:13px}
 
+.recent{margin-top:34px;animation:rise .8s .24s var(--e) both}
+.recent-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.recent-head h2{margin:0;font:800 20px/1.2 Unbounded,Manrope,sans-serif;letter-spacing:-.02em}
+.recent-head p{margin:0;color:var(--mut);font-size:13px}
+.recent-list{display:grid;gap:10px}
+.recent-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;text-decoration:none;transition:background .25s,border-color .25s,transform .35s var(--e)}
+.recent-item:hover{background:var(--hov);border-color:var(--line2);transform:translateY(-1px)}
+.recent-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--btn);color:var(--fg);flex-shrink:0}
+.recent-ic .i{width:20px;height:20px}
+.recent-body{min-width:0;flex:1}
+.recent-body b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-body span{display:block;color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-actions{display:flex;gap:6px;align-items:center}
+.recent-del{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;transition:all .2s}
+.recent-del:hover{color:#ff6b6b;border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08)}
+.recent-del .i{width:16px;height:16px}
+
 /* album / file header */
 .back{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;font-size:14px;margin-bottom:18px;transition:color .25s,transform .3s var(--e)}
 .back:hover{color:var(--fg);transform:translateX(-3px)}
@@ -117,11 +134,13 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .vp-play .i{fill:#fff;stroke:none;width:18px;height:18px}
 .vp-time{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
 .vp-bar{flex:1;position:relative;height:20px;display:flex;align-items:center;cursor:pointer;min-width:40px}
-.vp-track{position:absolute;left:0;right:0;height:4px;border-radius:4px;background:rgba(255,255,255,.25)}
-.vp-fill{height:100%;width:0;border-radius:4px;background:#fff}
+.vp-track{position:absolute;left:0;right:0;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.vp-fill{height:100%;width:0;border-radius:4px;background:#fff;transition:width .08s linear}
+.vp-bar:hover .vp-track,.vp-bar:focus-within .vp-track{height:6px}
 .vp-seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .vp-speed{font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:34px}
 .vp-vol{display:flex;align-items:center;gap:0;position:relative}
+.vp-vol .vp-mute .i{width:20px;height:20px}
 .vp-vol-slider{width:0;opacity:0;pointer-events:none;transition:width .25s var(--e),opacity .2s;margin:0;padding:0;height:20px;cursor:pointer;accent-color:#fff;background:transparent;-webkit-appearance:auto;appearance:auto}
 .vp-vol:hover .vp-vol-slider,.vp-vol:focus-within .vp-vol-slider{width:74px;opacity:1;margin-left:4px;pointer-events:auto}
 .vp:fullscreen,.vp:-webkit-full-screen{width:100%;height:100%;max-width:none;background:#000;display:flex;align-items:center;justify-content:center}
@@ -132,6 +151,18 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .vp-speed-menu button{border:0;background:none;color:#fff;font:600 12px/1 Manrope,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
 .vp-speed-menu button:hover{background:rgba(255,255,255,.12)}
 .vp-speed-menu button.on{background:#fff;color:#000}
+.vp-quality-wrap{position:relative}
+.vp-quality-menu{position:absolute;bottom:calc(100% + 8px);right:0;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:rgba(20,20,20,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);min-width:76px;z-index:5}
+.vp-quality-menu.open{display:flex}
+.vp-quality-menu button{border:0;background:none;color:#fff;font:600 12px/1 Manrope,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.vp-quality-menu button:hover{background:rgba(255,255,255,.12)}
+.vp-quality-menu button.on{background:#fff;color:#000}
+.vp-skip{position:absolute;top:50%;transform:translateY(-50%) scale(.85);display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:rgba(0,0,0,.52);color:#fff;font:700 14px/1 Manrope,sans-serif;opacity:0;pointer-events:none;z-index:4;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.vp-skip-l{left:18px}.vp-skip-r{right:18px}
+.vp-skip.show{animation:vpSkip .75s var(--e) both}
+@keyframes vpSkip{0%{opacity:0;transform:translateY(-50%) scale(.85)}15%{opacity:1;transform:translateY(-50%) scale(1)}75%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(.96)}}
+.vp-skip-ico{width:20px;height:20px;display:grid;place-items:center}.vp-skip-ico svg{width:20px;height:20px}
+.vp-skip-txt{white-space:nowrap;letter-spacing:.01em}
 .vp.hide-cur,.vp.hide-cur *{cursor:none!important}
 .fi{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:20px}
 .fi h2{margin:0;font-size:18px;overflow-wrap:anywhere}.fi p{margin:2px 0 0;color:var(--mut);font-size:13px}
@@ -242,7 +273,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
 <symbol id="i-fs" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
 <symbol id="i-fsexit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></symbol>
-</defs></svg>
+</defs><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 19l-9-7 9-7v14z"/><path d="M22 19l-9-7 9-7v14z"/></symbol><symbol id="i-fwd" viewBox="0 0 24 24"><path d="M13 5l9 7-9 7V5z"/><path d="M2 5l9 7-9 7V5z"/></symbol></svg>
 
 <canvas id="snow" hidden></canvas>
 
@@ -262,6 +293,10 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
   <div class="drop" id="drop" role="button" tabindex="0">
    <div class="dic"><svg class="i"><use href="#i-up"/></svg></div>
    <div><b>Перетащи файлы сюда</b><span>или нажми, чтобы выбрать фото, видео и аудио</span></div>
+  </div>
+  <div class="recent" id="recent" hidden>
+   <div class="recent-head"><h2>Мои альбомы</h2><p>Сохранены на этом устройстве</p></div>
+   <div class="recent-list" id="recentList"></div>
   </div>
  </section>
 </main>
@@ -334,14 +369,54 @@ const translit={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','
 const urlSlug=s=>{let r='';for(const ch of String(s||'').toLowerCase())r+=Object.prototype.hasOwnProperty.call(translit,ch)?translit[ch]:/[a-z0-9]/.test(ch)?ch:'-';return r.replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,48)};
 const newFolder=t=>{const s=urlSlug(t),rnd=Math.random().toString(36).slice(2,6);return s?s+'-'+rnd:Date.now().toString(36).padStart(8,'0')+Math.random().toString(36).slice(2,5).padEnd(3,'0')};
 function parseFolder(f){const i=f.indexOf('_');if(i>0){const id=f.slice(0,i),time=parseInt(id.slice(0,8),36)||0;return{time,title:b64d(f.slice(i+1))||'Альбом от '+new Date(time).toLocaleDateString('ru',{day:'numeric',month:'long'})}}const time=parseInt(f.slice(0,8),36);if(time>1e9&&time<2e12)return{time,title:'Альбом от '+new Date(time).toLocaleDateString('ru',{day:'numeric',month:'long'})};const name=f.replace(/-[a-z0-9]{3,6}$/,'').replace(/-/g,' ').trim();return{time:0,title:name?name[0].toUpperCase()+name.slice(1):'Альбом'}}
-const mediaUrl=(key,dl)=>API+'/m/'+key.split('/').map(enc).join('/')+(dl?'?download=1':'');
+const mediaUrl=(key,dl,q)=>{let u=API+'/m/'+key.split('/').map(enc).join('/');const p=[];if(dl)p.push('download=1');if(q&&q!=='auto')p.push('q='+enc(q));return u+(p.length?'?'+p.join('&'):'')};
 const PAGE=location.origin+location.pathname;
-const pageLink=key=>PAGE+'#/f/'+key.split('/').map(enc).join('/');
-const albumLink=(f,t)=>{const s=urlSlug(t||parseFolder(f).title);return '#/album/'+enc(f)+(s&&s!=='albom'&&s!=='album'?'\/'+enc(s):'')};
+const albumId=f=>b64e(f);
+const fileId=key=>b64e(key.split('/').slice(1).join('/'));
+const ALB_KEY='foto_albums';
+const getAlbums=()=>{try{return JSON.parse(localStorage.getItem(ALB_KEY)||'[]')}catch(e){return[]}};
+const saveAlbumEntry=(folder,title)=>{
+ let items=getAlbums().filter(a=>a.folder!==folder);
+ items.unshift({folder,title:title||parseFolder(folder).title,updatedAt:Date.now()});
+ if(items.length>30)items.length=30;
+ try{localStorage.setItem(ALB_KEY,JSON.stringify(items))}catch(e){}
+};
+const touchAlbumEntry=(folder,title)=>{
+ const items=getAlbums(); const ex=items.find(a=>a.folder===folder);
+ if(ex){if(title)ex.title=title;ex.updatedAt=Date.now();try{localStorage.setItem(ALB_KEY,JSON.stringify(items))}catch(e){}}
+ else saveAlbumEntry(folder,title);
+};
+const removeAlbumEntry=folder=>{try{localStorage.setItem(ALB_KEY,JSON.stringify(getAlbums().filter(a=>a.folder!==folder)))}catch(e){}};
+const renderRecent=()=>{
+ const wrap=$('#recent'),list=$('#recentList'); if(!wrap||!list)return;
+ const items=getAlbums().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ if(!items.length){wrap.hidden=true;list.innerHTML='';return}
+ wrap.hidden=false;
+ list.innerHTML=items.map(a=>{
+  const title=safe(a.title||parseFolder(a.folder).title||'Альбом');
+  const date=a.updatedAt?new Date(a.updatedAt).toLocaleDateString('ru',{day:'numeric',month:'long'}):'';
+  const href='#/a/'+albumId(a.folder);
+  return `<div class="recent-item" data-folder="${safe(a.folder)}"><a class="recent-ic" href="${href}" aria-label="Открыть альбом"><svg class="i"><use href="#i-album"/></svg></a><a class="recent-body" href="${href}"><b>${title}</b><span>${safe(date)}</span></a><div class="recent-actions"><button class="recent-del" data-rm-folder="${safe(a.folder)}" aria-label="Убрать из списка"><svg class="i"><use href="#i-x"/></svg></button></div></div>`;
+ }).join('');
+ list.querySelectorAll('[data-rm-folder]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();removeAlbumEntry(b.dataset.rmFolder);renderRecent()});
+};
+const albumLink=(f,t)=>{const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return '#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id};
+const pageLink=(key,t)=>{const f=key.includes('/')?key.split('/')[0]:'';if(f){const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return PAGE+'#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id+'#'+fileId(key)}return PAGE+'#/f/'+key.split('/').map(enc).join('/')};
+const parseAlbumToken=tok=>{if(!tok)return'';let f=b64d(tok);if(f&&f.includes('/'))return''; // not a folder
+  if(f)return f;
+  const i=tok.lastIndexOf('-');if(i>0){f=b64d(tok.slice(i+1));if(f)return f}
+  // legacy: maybe raw encoded folder
+  try{const dec=decodeURIComponent(tok);if(dec)return dec}catch(e){}return tok};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function toast(t){const e=$('#toast');e.innerHTML=ic('ok')+'<span>'+safe(t)+'</span>';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast(msg||'Ссылка скопирована')}
+async function delFile(key,label){
+ if(!isOwner())return;
+ if(!confirm('Удалить "'+(label||'файл')+'"?'))return;
+ try{await api('/api/file/delete',{method:'POST',body:{key}});toast('Удалено');return true}
+ catch(e){status('Ошибка: '+e.message,1);return false}
+}
 
 async function api(path,o={}){
  const headers={'x-code':code};let body=o.body;
@@ -364,7 +439,7 @@ function fileCard(x,i=0){
  const disp=niceName(x.label)||x.label;
  return`<article class="card" style="--d:${i}">${mediaHTML(x)}${x.muted?'<span class="tag">без звука</span>':''}
   <a class="lnk" data-nav href="#/f/${x.key}" aria-label="${safe(x.label)}"></a>
-  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a></div>
+  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a>${isOwner()?`<button class="cbtn" data-del="${safe(x.key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить" title="Удалить">${ic('trash')}</button>`:''}</div>
  </article>`;
 }
 
@@ -373,15 +448,25 @@ const VIEWS={home:'#vHome',album:'#vAlbum',file:'#vFile'};
 function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null};scrollTo(0,0)}
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
- const h=location.hash.replace(/^#\/?/,'');
+ const raw=location.hash.slice(1);
+ const [hPart,fPart]=(raw||'').split('#');
+ const h=(hPart||'').replace(/^\/?/, '');
  if(h==='login'||h==='owner'){location.hash='#/';return}
- const [kind,folder,...rest]=h.split('/');
- if((kind==='f'||kind==='photo'||kind==='file')&&folder&&rest.length)return showFile(folder+'/'+rest.join('/'));
- if((kind==='a'||kind==='album')&&folder)return showAlbum(folder);
- setView('home');document.title='Фото';
+ const parts=h.split('/').filter(Boolean);
+ const kind=parts[0]||'', token=parts[1]||'', rest=parts.slice(2);
+ if((kind==='f'||kind==='photo'||kind==='file')&&token&&rest.length)return showFile(decodeURIComponent(token)+'/'+rest.map(decodeURIComponent).join('/'));
+ if((kind==='a'||kind==='album')&&token){
+  const folder=parseAlbumToken(token);
+  if(fPart){
+   const fk=b64d(fPart);
+   if(fk)return showFile(folder+'/'+fk);
+  }
+  return showAlbum(folder);
+ }
+ setView('home');document.title='Фото';renderRecent();
 }
 async function showAlbum(folder){
- setView('album');cur.album=folder;const info=parseFolder(folder);
+ setView('album');cur.album=folder;touchAlbumEntry(folder);const info=parseFolder(folder);
  const seed=fresh&&fresh.folder===folder?fresh.items:[];fresh=null;
  document.title=info.title+' — Фото';
  if(document.activeElement!==ttl)ttl.textContent=info.title;
@@ -397,6 +482,7 @@ async function showAlbum(folder){
   const t=title||info.title;
   if(document.activeElement!==ttl)ttl.textContent=t;
   ttl.dataset.v=t;document.title=t+' — Фото';
+  touchAlbumEntry(folder,t);
   const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
   $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
   $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
@@ -414,58 +500,105 @@ async function showAlbum(folder){
 async function showFile(key){
  setView('file');
  const folder=key.includes('/')?key.split('/')[0]:null;
- $('#fBack').href=folder?'#/album/'+enc(folder):'#/';$('#fBack span').textContent=folder?'К альбому':'На главную';
+ $('#fBack').href=folder?albumLink(folder):'#/';$('#fBack span').textContent=folder?'К альбому':'На главную';
  const st=$('#stage');st.innerHTML='<div class="spin"></div>';
  $('#fName').textContent='';$('#fMeta').textContent='';$('#fActs').innerHTML='';
  let x=null;try{x=await api('/api/meta?key='+enc(key))}catch(e){}
  if(!x){st.innerHTML='<div class="empty" style="border:0">Файл не найден</div>';document.title='Фото';return}
- const src=mediaUrl(key);
+ const vq=x.type==='video'?(localStorage.getItem('foto_vq')||'auto'):'auto';
+ const src=mediaUrl(key,false,vq);
  if(x.type==='image')st.innerHTML=`<img src="${src}" alt="${safe(x.label)}">`;
- else if(x.type==='video')st.innerHTML=`<div class="vp paused" id="vp" tabindex="0"><video src="${src}" playsinline preload="metadata"${x.muted?' muted':''}></video><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div>
-<!-- Mute removed per user request -->
-<div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
+ else if(x.type==='video')st.innerHTML=`<div class="vp paused" id="vp" tabindex="0"><video src="${src}" playsinline preload="metadata"${x.muted?' muted':''}></video><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
  else if(x.type==='audio')st.innerHTML=`<audio src="${src}" controls></audio>`;
  else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${mediaUrl(key,1)}" download>${ic('dl')}Скачать файл</a></div>`;
- if(x.type==='video')initPlayer($('#vp'));
+ if(x.type==='video')initPlayer($('#vp'),key);
  const disp=niceName(x.label)||x.label;
  $('#fName').textContent=disp;
  $('#fName').title=x.label;
  $('#fMeta').textContent=({image:'Фото',video:'Видео',audio:'Аудио'}[x.type]||'Файл')+(x.size?', '+size(x.size):'');
  document.title=disp+' — Фото';
  $('#fActs').innerHTML=`<button class="ibtn" data-copy="${safe(pageLink(key))}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>
-  <a class="ibtn" href="${mediaUrl(key,1)}" download="${safe(x.label)}" aria-label="Скачать">${ic('dl')}<span class="tip">Скачать</span></a>`;
+  <a class="ibtn" href="${mediaUrl(key,1)}" download="${safe(x.label)}" aria-label="Скачать">${ic('dl')}<span class="tip">Скачать</span></a>`+(isOwner()?`<button class="ibtn danger" data-del="${safe(key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить">${ic('trash')}<span class="tip">Удалить</span></button>`:'');
 }
 
-function initPlayer(wrap){
+function initPlayer(wrap,curKey){
  if(!wrap)return;
  const v=wrap.querySelector('video'),big=wrap.querySelector('.vp-big'),play=wrap.querySelector('.vp-play'),
   cur=wrap.querySelector('.vp-cur'),dur=wrap.querySelector('.vp-dur'),seek=wrap.querySelector('.vp-seek'),
   fill=wrap.querySelector('.vp-fill'),speed=wrap.querySelector('.vp-speed'),fs=wrap.querySelector('.vp-fs'),
-  volSlider=wrap.querySelector('.vp-vol-slider'),speedWrap=wrap.querySelector('.vp-speed-wrap'),speedMenu=wrap.querySelector('.vp-speed-menu');
+  muteBtn=wrap.querySelector('.vp-mute'),volSlider=wrap.querySelector('.vp-vol-slider'),
+  speedWrap=wrap.querySelector('.vp-speed-wrap'),speedMenu=wrap.querySelector('.vp-speed-menu'),
+  qualityBtn=wrap.querySelector('.vp-quality'),qualityMenu=wrap.querySelector('.vp-quality-menu');
  const fmtT=s=>{if(!isFinite(s))return'0:00';s=Math.max(0,s|0);const m=s/60|0,h=m/60|0;return(h?h+':'+String(m%60).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
  const syncPlay=()=>{const p=!v.paused;wrap.classList.toggle('playing',p);wrap.classList.toggle('paused',!p);play.innerHTML=ic(p?'pause':'play');play.setAttribute('aria-label',p?'Пауза':'Воспроизвести');play.querySelector('.i').style.marginLeft=p?'0':'2px';big.innerHTML=ic(p?'pause':'play');big.querySelector('.i').style.marginLeft=p?'0':'3px'};
- const syncTime=()=>{const d=v.duration||0,c=v.currentTime||0;cur.textContent=fmtT(c);dur.textContent=fmtT(d);const pct=d?(c/d*1000):0;seek.value=Math.round(pct);fill.style.width=(d?(c/d*100):0)+'%'};
- const syncMute=()=>{if(volSlider)volSlider.value=String(v.muted?0:v.volume)};
+ let seeking=false,rafId=0;
+ const renderTime=()=>{
+  const d=v.duration||0,c=v.currentTime||0;
+  cur.textContent=fmtT(c);dur.textContent=fmtT(d);
+  if(!seeking){seek.value=Math.round(d?(c/d*1000):0);fill.style.width=(d?(c/d*100):0)+'%'}
+ };
+ const stopRaf=()=>{if(rafId){cancelAnimationFrame(rafId);rafId=0}};
+ const tick=()=>{renderTime();if(!v.paused&&!v.ended)rafId=requestAnimationFrame(tick);else rafId=0};
+ const startRaf=()=>{stopRaf();rafId=requestAnimationFrame(tick)};
+ const syncTime=()=>{if(!rafId)renderTime()};
+ const volIcon=()=> (v.muted||v.volume===0)?'mute':(v.volume<.5?'vol':'vol');
+ const syncVol=()=>{if(volSlider)volSlider.value=String(v.muted?0:v.volume);if(muteBtn){muteBtn.innerHTML=ic(volIcon());muteBtn.setAttribute('aria-label',v.muted||v.volume===0?'Включить звук':'Выключить звук')}};
+ let skipT,skipAccum=0,skipDir=0;
+ const showSkip=dir=>{
+  const now=Date.now();
+  if(skipDir===dir && (now-(showSkip._last||0))<900) skipAccum+=5; else skipAccum=5;
+  skipDir=dir;showSkip._last=now;
+  const el=wrap.querySelector(dir<0?'.vp-skip-l':'.vp-skip-r');if(!el)return;
+  const txt=el.querySelector('.vp-skip-txt'); if(txt) txt.textContent=(dir<0?'-':'+')+skipAccum+' сек';
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(skipT);skipT=setTimeout(()=>{el.classList.remove('show');skipAccum=0;skipDir=0},800);
+ };
+ const seekBy=sec=>{
+  const d=v.duration||0; const t=Math.min(d||Infinity,Math.max(0,(v.currentTime||0)+sec));
+  if(typeof v.fastSeek==='function'){try{v.fastSeek(t)}catch(_){v.currentTime=t}} else v.currentTime=t;
+  renderTime();
+ };
  const toggle=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
  play.onclick=big.onclick=toggle;
  v.onclick=e=>{if(e.target===v)toggle()};
  v.ondblclick=()=>{fs.click()};
  v.ontimeupdate=syncTime;
  v.onloadedmetadata=v.ondurationchange=syncTime;
- v.onvolumechange=syncMute;
- seek.oninput=()=>{const d=v.duration||0;if(d)v.currentTime=(seek.value/1000)*d};
+ v.onprogress=syncTime;
+ v.onvolumechange=syncVol;
+ seek.onpointerdown=()=>{seeking=true;fill.style.transition='none'};
+ seek.oninput=()=>{const d=v.duration||0;if(d){const t=(seek.value/1000)*d;v.currentTime=t;fill.style.width=(t/d*100)+'%';cur.textContent=fmtT(t)}};
+ const endSeek=()=>{seeking=false;fill.style.transition='width .08s linear'};
+ seek.onchange=endSeek; seek.onpointerup=endSeek; seek.onpointercancel=endSeek;
+ if(volSlider){volSlider.oninput=()=>{const val=parseFloat(volSlider.value);v.volume=Math.min(1,Math.max(0,val));v.muted=v.volume===0;syncVol()}}
+ if(muteBtn){muteBtn.onclick=()=>{if(v.muted||v.volume===0){v.muted=false;if(v.volume===0)v.volume=0.5}else{v.muted=true}syncVol()}}
  const rates=[0.25,0.75,1,1.25,1.5,2];
  const setRate=r=>{v.playbackRate=r;speed.textContent=r+'×';speedMenu?.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('on',parseFloat(b.dataset.rate)===r));speedWrap?.classList.remove('open')};
- if(speedMenu){
-  speed.textContent=v.playbackRate+'×';
-  speed.onclick=e=>{e.stopPropagation();speedWrap.classList.toggle('open')};
+ const applyQuality=q=>{
+  const curT=v.currentTime||0,wasPlaying=!v.paused,rate=v.playbackRate||1;
+  const base=mediaUrl(curKey);
+  const newSrc=base+(q&&q!=='auto'? (base.includes('?')?'&':'?')+'q='+encodeURIComponent(q) : '');
+  if(v.currentSrc!==newSrc&&v.src!==newSrc){
+   v.src=newSrc;v.load();
+   v.addEventListener('loadedmetadata',function h(){v.removeEventListener('loadedmetadata',h);try{v.currentTime=Math.min(curT,v.duration||curT)}catch(e){}v.playbackRate=rate;if(wasPlaying)v.play().catch(()=>{})},{once:true});
+  }
+  if(qualityBtn)qualityBtn.textContent=q==='auto'?'Auto':q+'p';
+  qualityMenu?.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===q));
+  v.dataset.q=q;try{localStorage.setItem('foto_vq',q)}catch(e){}
+ };
+ speed.textContent=v.playbackRate+'×';
+ if(speedWrap&&speedMenu){
+  speed.onclick=e=>{e.stopPropagation();speedWrap.classList.toggle('open');qualityMenu?.classList.remove('open')};
   speedMenu.querySelectorAll('[data-rate]').forEach(b=>{b.onclick=e=>{e.stopPropagation();setRate(parseFloat(b.dataset.rate))}});
-  document.addEventListener('click',e=>{if(speedWrap&&!speedWrap.contains(e.target))speedWrap.classList.remove('open')});
-  setRate(1);
- }else{
-  let ri=rates.indexOf(1);if(ri<0)ri=0;
-  speed.onclick=()=>{ri=(ri+1)%rates.length;setRate(rates[ri])};
  }
+ if(qualityBtn&&qualityMenu){
+  qualityBtn.onclick=e=>{e.stopPropagation();qualityMenu.classList.toggle('open');speedWrap?.classList.remove('open')};
+  qualityMenu.querySelectorAll('[data-q]').forEach(b=>{b.onclick=e=>{e.stopPropagation();qualityMenu.classList.remove('open');applyQuality(b.dataset.q)}});
+ }
+ document.addEventListener('click',e=>{if(!wrap.isConnected)return;if(speedWrap&&!speedWrap.contains(e.target))speedWrap.classList.remove('open');if(qualityMenu&&!qualityMenu.contains(e.target)&&qualityBtn&&!qualityBtn.contains(e.target))qualityMenu.classList.remove('open')});
+ setRate(1);
+ const savedQ=(localStorage.getItem('foto_vq')||'auto');
+ if(qualityBtn){qualityBtn.textContent=savedQ==='auto'?'Auto':savedQ+'p';qualityMenu?.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',b.dataset.q===savedQ));v.dataset.q=savedQ}
  const isFs=()=>document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap;
  const syncFs=()=>{const on=isFs();fs.innerHTML=ic(on?'fsexit':'fs');fs.setAttribute('aria-label',on?'Выйти из полного экрана':'На весь экран')};
  fs.onclick=async()=>{
@@ -483,17 +616,17 @@ function initPlayer(wrap){
  v.addEventListener('webkitbeginfullscreen',syncFs);v.addEventListener('webkitendfullscreen',syncFs);
  let hideT;const poke=()=>{wrap.classList.remove('hide-cur');clearTimeout(hideT);if(!v.paused)hideT=setTimeout(()=>wrap.classList.add('hide-cur'),2200)};
  wrap.onmousemove=poke;wrap.onmouseleave=()=>{wrap.classList.remove('hide-cur');clearTimeout(hideT)};
- wrap.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button[data-rate]'))return;
+ wrap.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,button[data-rate],button[data-q]'))return;
   if(e.key===' '||e.key==='k'){e.preventDefault();toggle()}
-  else if(e.key==='ArrowLeft'){e.preventDefault();v.currentTime=Math.max(0,v.currentTime-5)}
-  else if(e.key==='ArrowRight'){e.preventDefault();v.currentTime=Math.min(v.duration||0,v.currentTime+5)}
-  else if(e.key==='ArrowUp'){e.preventDefault();v.muted=false;v.volume=Math.min(1,+(v.volume+0.1).toFixed(2));syncMute()}
-  else if(e.key==='ArrowDown'){e.preventDefault();v.muted=false;v.volume=Math.max(0,+(v.volume-0.1).toFixed(2));if(v.volume===0)v.muted=true;syncMute()}
-  else if(e.key==='m'){e.preventDefault();v.muted=!v.muted;syncMute()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();seekBy(-5);showSkip(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();seekBy(5);showSkip(1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();v.muted=false;v.volume=Math.min(1,+(v.volume+0.1).toFixed(2));syncVol()}
+  else if(e.key==='ArrowDown'){e.preventDefault();v.muted=false;v.volume=Math.max(0,+(v.volume-0.1).toFixed(2));if(v.volume===0)v.muted=true;syncVol()}
+  else if(e.key==='m'){e.preventDefault();v.muted=!v.muted;syncVol()}
   else if(e.key==='f'){e.preventDefault();fs.click()}
  });
- v.onplay=()=>{syncPlay();poke()};v.onpause=()=>{syncPlay();wrap.classList.remove('hide-cur');clearTimeout(hideT)};
- syncPlay();syncTime();syncMute();syncFs();
+ v.onplay=()=>{syncPlay();poke();startRaf()};v.onpause=()=>{syncPlay();wrap.classList.remove('hide-cur');clearTimeout(hideT);stopRaf();renderTime()};v.onended=()=>{stopRaf();renderTime()};
+ syncPlay();renderTime();syncVol();syncFs();
 }
 
 /* загрузка */
@@ -579,13 +712,14 @@ async function upload(){
  if(!done.length)return;
  if(fails)status('Не загружено файлов: '+fails,1);
  fresh={folder,items:done};
+ touchAlbumEntry(folder,parseFolder(folder).title);
  go('#/album/'+enc(folder));
 }
 
 const ttl=$('#aTitle');
 async function saveTitle(folder,t){
  if(!code){const c=prompt('Код загрузки');if(!c||!c.trim()){ttl.textContent=ttl.dataset.v;return}code=c.trim();localStorage.setItem('foto_code',code)}
- try{await api('/api/album/rename',{method:'POST',body:{folder,title:t}});ttl.dataset.v=t;document.title=t+' — Фото';status('Название сохранено')}
+ try{await api('/api/album/rename',{method:'POST',body:{folder,title:t}});ttl.dataset.v=t;document.title=t+' — Фото';touchAlbumEntry(folder,t);status('Название сохранено')}
  catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}ttl.textContent=ttl.dataset.v;status('Ошибка: '+e.message,1)}
 }
 ttl.onfocus=()=>{ttl.dataset.v=ttl.textContent};
@@ -687,6 +821,7 @@ document.addEventListener('click',e=>{
  const ac=e.target.closest('#setAcc [data-a]');if(ac){prefs.accent=+ac.dataset.a;applyPrefs();drawSettings();return}
   if(e.target.closest('#setSnow')){prefs.snow=!prefs.snow;applyPrefs();drawSettings();return}
  const c=e.target.closest('[data-copy]');if(c){e.preventDefault();copy(c.dataset.copy,c.dataset.msg);return}
+ const del=e.target.closest('[data-del]');if(del){e.preventDefault();const k=del.dataset.del;delFile(k,del.dataset.dlabel||'').then(ok=>{if(ok){const card=del.closest('.card');if(card){card.style.transition='opacity .2s,transform .2s';card.style.opacity='0';card.style.transform='scale(.96)';setTimeout(()=>{card.remove();const g=$('#aGrid');if(g&&!g.querySelector('.card'))g.innerHTML='<div class="empty">Альбом пуст</div>'},220)}if(cur.view==='file'){const f=k.includes('/')?k.split('/')[0]:'';go(f?albumLink(f):'#/')}}});return}
   const o=e.target.closest('[data-open]');if(o){pick();return}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSet()});
