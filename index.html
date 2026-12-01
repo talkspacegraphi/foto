@@ -48,19 +48,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 /* layout */
 .view{max-width:1200px;margin:0 auto;padding:44px 24px 90px;position:relative;z-index:2}
 .view:not([hidden]){animation:rise .55s var(--e) both}
-body.locked .top,body.locked .foot{display:none}
-.login-view{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:40px 20px}
-.login-view[hidden]{display:none!important}
-.login-card{width:min(420px,100%);padding:36px 28px;border:1px solid var(--bd);border-radius:28px;background:linear-gradient(135deg,var(--gl2),var(--glass));box-shadow:0 12px 40px var(--shadow),inset 0 1px 0 var(--gl2);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);text-align:center;animation:rise .7s var(--e) both}
-.login-ic{width:64px;height:64px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;background:var(--pri);color:var(--prifg)}.login-ic .i{width:30px;height:30px}
-.login-title{font:800 clamp(30px,6vw,44px)/1.05 Unbounded,Manrope,sans-serif;letter-spacing:-.03em;margin:0 0 10px;animation:none}
-.login-card .sub{margin:0 0 24px;animation:none}
-.login-form{display:grid;gap:12px}
-.login-input{width:100%;height:48px;padding:0 16px;border:1px solid var(--line2);border-radius:14px;background:var(--field);color:var(--fg);font:600 15px Manrope,sans-serif;outline:none;transition:border-color .25s,background .25s}
-.login-input:focus{border-color:var(--fg)}
-.login-btn{width:100%;height:48px;font-size:15px}
-.login-err{margin:14px 0 0;color:#ff6b6b;font-size:13px;font-weight:600}
-.home{max-width:780px;margin:7vh auto 0}
+     .home{max-width:780px;margin:7vh auto 0}
 h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacing:-.035em;margin:0 0 18px;animation:rise .8s var(--e) both}
 .sub{margin:0;color:var(--mut);font-size:16px;animation:rise .8s .1s var(--e) both}
 
@@ -266,7 +254,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body class="locked">
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
@@ -291,27 +279,14 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <header class="top">
  <a class="brand" href="#/" data-nav>Фото</a>
- <button class="btn pri up" id="upBtn" hidden aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
+ <button class="btn pri up" id="upBtn" aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
  <div class="hr">
   <button class="btn ib" id="thBtn" aria-label="Тема"></button>
   <button class="btn ib" id="stBtn" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button>
  </div>
 </header>
 
-<main class="view login-view" id="vLogin" hidden>
- <div class="login-card">
-  <div class="login-ic"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></div>
-  <h1 class="login-title">Вход</h1>
-  <p class="sub">Введите код, чтобы открыть галерею</p>
-  <form id="loginForm" class="login-form">
-   <input id="loginCode" class="login-input" type="password" autocomplete="current-password" placeholder="Код доступа" required>
-   <button class="btn pri login-btn" type="submit">Войти</button>
-  </form>
-  <p id="loginErr" class="login-err" hidden></p>
- </div>
-</main>
-
-<main class="view" id="vHome" hidden>
+     <main class="view" id="vHome" hidden>
  <section class="home">
   <h1>Фото и видео<br>одной ссылкой</h1>
   <p class="sub">Загрузи файлы, скопируй ссылку и отправь. Видео до 5 ГБ.</p>
@@ -361,34 +336,14 @@ const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAX=5*1024**3, PART=16*1024*1024, CONC=6, STRIP_MAX=300*1024*1024;
-let code=localStorage.getItem('foto_code')||'', unlocked=false, cur={view:'home',album:null}, stage=[], target=null, busy=false, tt;
+let cur={view:'home',album:null,fileKey:null}, stage=[], target=null, busy=false, tt;
 let owner=localStorage.getItem('foto_owner')||'';
 if(!owner){owner=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem('foto_owner',owner)}catch(e){}}
-const isOwner=()=>!!code;
-function syncOwnerUI(){
- const on=isOwner();
- const up=$('#upBtn'); if(up) up.hidden=!on;
- const row=$('#ownerRow'); if(row) row.innerHTML='';
-}
-function showLogin(){
- unlocked=false;
- document.body.classList.add('locked');
- setView('login');
- document.title='Вход — Фото';
- const err=$('#loginErr'); if(err)err.hidden=true;
- const inp=$('#loginCode'); if(inp){inp.value=''; setTimeout(()=>inp.focus(),50)}
-}
-function unlock(){
- unlocked=true;
- document.body.classList.remove('locked');
- syncOwnerUI();
- route();
-}
-async function tryUnlock(){
- if(!code){showLogin();return}
- try{await api('/api/auth'); unlock()}
- catch(e){code='';localStorage.removeItem('foto_code');syncOwnerUI();showLogin()}
-}
+const OWNED='foto_owned';
+const getOwned=()=>{try{return JSON.parse(localStorage.getItem(OWNED)||'[]')}catch(e){return[]}};
+const markOwned=f=>{if(!f)return;try{const a=getOwned().filter(x=>x!==f);a.unshift(f);if(a.length>200)a.length=200;localStorage.setItem(OWNED,JSON.stringify(a))}catch(e){}};
+const isAlbumOwner=f=>!!f&&getOwned().includes(f);
+const isOwner=()=>true;
 
 /* настройки */
 const PREFS=JSON.parse(localStorage.getItem('foto_prefs')||'{}');
@@ -449,7 +404,8 @@ const renderRecent=()=>{
 };
 const albumLink=(f,t)=>{const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return '#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id};
 const albumPageLink=(f,t)=>PAGE+albumLink(f,t);
-const pageLink=(key,t)=>{const f=key.includes('/')?key.split('/')[0]:'';if(f){const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return PAGE+'#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id+'#'+fileId(key)}return PAGE+'#/f/'+key.split('/').map(enc).join('/')};
+const fileHref=(key,t)=>{const f=key.includes('/')?key.split('/')[0]:'';if(f){const s=urlSlug(t||parseFolder(f).title),id=albumId(f);return '#/a/'+(s&&s!=='albom'&&s!=='album'?s+'-':'')+id+'#'+fileId(key)}return '#/f/'+key.split('/').map(enc).join('/')};
+const pageLink=(key,t)=>{const f=key.includes('/')?key.split('/')[0]:'';return f?PAGE+fileHref(key,t):PAGE+'#/f/'+key.split('/').map(enc).join('/')};
 const parseAlbumToken=tok=>{
  if(!tok)return'';
  const tryDec=s=>{const f=b64d(s);return f&&FOLDER_RE.test(f)?f:''};
@@ -466,14 +422,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function toast(t){const e=$('#toast');e.innerHTML=ic('ok')+'<span>'+safe(t)+'</span>';e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2800)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast(msg||'Ссылка скопирована')}
 async function delFile(key,label){
- if(!isOwner())return;
  if(!confirm('Удалить "'+(label||'файл')+'"?'))return;
  try{await api('/api/file/delete',{method:'POST',body:{key}});toast('Удалено');return true}
  catch(e){status('Ошибка: '+e.message,1);return false}
 }
 
 async function api(path,o={}){
- const headers={'x-code':code,'x-owner':owner};let body=o.body;
+ const headers={'x-owner':owner};let body=o.body;
  if(o.raw)headers['content-type']='application/octet-stream';
  else if(o.body!==undefined){headers['content-type']='application/json';body=JSON.stringify(o.body)}
  const r=await fetch(API+path,{method:o.method||'GET',headers,body,signal:o.signal});
@@ -491,18 +446,19 @@ function mediaHTML(x){
 }
 function fileCard(x,i=0){
  const disp=niceName(x.label)||x.label;
+ const folder=x.key.includes('/')?x.key.split('/')[0]:'';
+ const href=fileHref(x.key);
  return`<article class="card" style="--d:${i}">${mediaHTML(x)}${x.muted?'<span class="tag">без звука</span>':''}
-  <a class="lnk" data-nav href="#/f/${x.key}" aria-label="${safe(x.label)}"></a>
-  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a>${isOwner()?`<button class="cbtn" data-del="${safe(x.key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить" title="Удалить">${ic('trash')}</button>`:''}</div>
+  <a class="lnk" data-nav href="${href}" aria-label="${safe(x.label)}"></a>
+  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a><button class="cbtn" data-del="${safe(x.key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить" title="Удалить">${ic('trash')}</button></div>
  </article>`;
 }
 
 /* views */
-const VIEWS={home:'#vHome',album:'#vAlbum',file:'#vFile',login:'#vLogin'};
-function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null};scrollTo(0,0)}
+const VIEWS={home:'#vHome',album:'#vAlbum',file:'#vFile'};
+function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null,fileKey:null};scrollTo(0,0)}
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
- if(!unlocked){showLogin();return}
  const raw=location.hash.slice(1);
  const [hPart,fPart]=(raw||'').split('#');
  const h=(hPart||'').replace(/^\/?/, '');
@@ -512,13 +468,14 @@ function route(){
  if((kind==='f'||kind==='photo'||kind==='file')&&token&&rest.length)return showFile(decodeURIComponent(token)+'/'+rest.map(decodeURIComponent).join('/'));
  if((kind==='a'||kind==='album')&&token){
   const folder=parseAlbumToken(token);
+  if(!folder){setView('home');document.title='Фото';$('#homeEmpty').textContent='Альбом не найден. Ссылка повреждена или устарела.';renderRecent();return}
   if(fPart){
    const fk=b64d(fPart);
-   if(fk)return showFile(folder+'/'+fk);
+   if(fk&&fk.startsWith(folder+'/'))return showFile(fk);
   }
   return showAlbum(folder);
  }
- setView('home');document.title='Фото';renderRecent();
+ setView('home');document.title='Фото';$('#homeEmpty').textContent='Загрузите фото, видео или аудио и получите ссылку.';renderRecent();
 }
 async function showAlbum(folder){
  setView('album');cur.album=folder;touchAlbumEntry(folder);const info=parseFolder(folder);
@@ -528,7 +485,7 @@ async function showAlbum(folder){
  $('#aMeta').textContent=seed.length?'':'Загружаю…';
  const drawActs=(title)=>{
   const link=safe(albumPageLink(folder,title||info.title));
-  $('#aActs').innerHTML=(isOwner()?`<button class="btn" data-open="pick">${ic('plus')}Добавить</button>`:``)
+  $('#aActs').innerHTML=`<button class="btn" data-open="pick">${ic('plus')}Добавить</button>`
    +`<button class="ibtn" data-copy="${link}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>`;
  };
  drawActs(info.title);
@@ -576,7 +533,7 @@ async function showFile(key){
  $('#fMeta').textContent=({image:'Фото',video:'Видео',audio:'Аудио'}[x.type]||'Файл')+(x.size?', '+size(x.size):'');
  document.title=disp+' — Фото';
  $('#fActs').innerHTML=`<button class="ibtn" data-copy="${safe(pageLink(key))}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>
-  <a class="ibtn" href="${mediaUrl(key,1)}" download="${safe(x.label)}" aria-label="Скачать">${ic('dl')}<span class="tip">Скачать</span></a>`+(isOwner()?`<button class="ibtn danger" data-del="${safe(key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить">${ic('trash')}<span class="tip">Удалить</span></button>`:'');
+  <a class="ibtn" href="${mediaUrl(key,1)}" download="${safe(x.label)}" aria-label="Скачать">${ic('dl')}<span class="tip">Скачать</span></a>`+(isAlbumOwner(key.includes('/')?key.split('/')[0]:'')?`<button class="ibtn danger" data-del="${safe(key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить">${ic('trash')}<span class="tip">Удалить</span></button>`:'');
 }
 
 function initPlayer(wrap,curKey){
@@ -696,7 +653,6 @@ function stageFiles(files,t){
  for(const f of files){const k=kindOf(f.name,f.type);if(k==='file')continue;if(f.size>MAX){big++;continue}ok.push(f)}
  if(big)toast('Некоторые файлы больше 5 ГБ и пропущены');
  if(!ok.length){if(!big)toast('Этот формат не поддерживается');return}
- if(!isOwner()){status('Загрузка доступна только владельцу',1);return}
  target=t;stage=ok.map(f=>({file:f,type:kindOf(f.name,f.type)}));
  upload();
 }
@@ -761,7 +717,7 @@ async function upload(){
    done.push({key,label:s.file.name.slice(0,200),type:t.startsWith('video')?'video':t.startsWith('audio')?'audio':'image',size:s.file.size,muted:false});
   }catch(e){
    if(ctl.signal.aborted){status('Загрузка отменена',1);break}
-   if(e.status===401){code='';localStorage.removeItem('foto_code');status('Неверный код загрузки',1);break}
+   status('Ошибка: '+e.message,1);break
    fails++;console.error(e);status('Ошибка: '+e.message,1);
   }
  }
@@ -776,9 +732,9 @@ async function upload(){
 
 const ttl=$('#aTitle');
 async function saveTitle(folder,t){
- if(!code){const c=prompt('Код загрузки');if(!c||!c.trim()){ttl.textContent=ttl.dataset.v;return}code=c.trim();localStorage.setItem('foto_code',code)}
  try{
   await api('/api/album/rename',{method:'POST',body:{folder,title:t}});
+  markOwned(folder);
   ttl.dataset.v=t;document.title=t+' — Фото';touchAlbumEntry(folder,t);
   if(cur.album===folder){
    const b=$('#aActs [data-copy]'); if(b) b.dataset.copy=albumPageLink(folder,t);
@@ -786,7 +742,7 @@ async function saveTitle(folder,t){
   }
   status('Название сохранено');
  }
- catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}ttl.textContent=ttl.dataset.v;status('Ошибка: '+e.message,1)}
+ catch(e){ttl.textContent=ttl.dataset.v;status('Ошибка: '+e.message,1)}
 }
 ttl.onfocus=()=>{ttl.dataset.v=ttl.textContent};
 ttl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ttl.blur()}if(e.key==='Escape'){ttl.textContent=ttl.dataset.v;ttl.blur()}};
@@ -795,19 +751,18 @@ ttl.onblur=()=>{const t=ttl.textContent.trim().slice(0,100);if(!cur.album)return
 
 
 /* input */
-const pick=()=>{if(!isOwner())return;$('#file').click()};
-const tgt=()=>cur.view==='album'?cur.album:null;
+const pick=()=>$('#file').click();
 $('#upBtn').onclick=pick;
 $('#drop').onclick=pick;
 $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
 $('#file').onchange=e=>{stageFiles([...e.target.files],tgt());e.target.value=''};
 let dc=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
-addEventListener('dragenter',e=>{if(isOwner()&&hasFiles(e)){dc++;$('#veil').hidden=false}});
+addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();dc++;$('#veil').hidden=false}});
 addEventListener('dragleave',e=>{if(hasFiles(e)&&--dc<=0){dc=0;$('#veil').hidden=true}});
 addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
-addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;$('#veil').hidden=true;if(isOwner())stageFiles([...e.dataTransfer.files],tgt())});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;$('#veil').hidden=true;stageFiles([...e.dataTransfer.files],tgt())});
 addEventListener('paste',e=>{
- if(!isOwner()||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
  const fs=[...(e.clipboardData?.items||[])].map(i=>i.kind==='file'?i.getAsFile():null).filter(Boolean);
  if(fs.length){e.preventDefault();stageFiles(fs.map((f,i)=>f.name?f:new File([f],'screenshot-'+Date.now()+'-'+i+'.'+(f.type.split('/')[1]||'png'),{type:f.type})),tgt())}
 });
@@ -830,7 +785,6 @@ function drawSettings(){
  document.querySelectorAll('#setTheme [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===prefs.theme));
  $('#setAcc').innerHTML=ACCENTS.map((a,i)=>`<button data-a="${i}" aria-label="${a.n}" title="${a.n}" class="${i===prefs.accent?'on':''}" style="--c:${a.c||(prefs.theme==='light'?'#000':'#fff')}"></button>`).join('');
  $('#setSnow').setAttribute('aria-checked',prefs.snow);
- syncOwnerUI();
 }
 const cv=$('#snow'),cx=cv.getContext('2d');let snowRAF=0,flakes=[];
 function mkFlake(y){return{x:Math.random()*innerWidth,y,r:.6+Math.random()*1.1,vy:.12+Math.random()*.3,ph:Math.random()*6.28,sp:.15+Math.random()*.3,a:.3+Math.random()*.5}}
@@ -853,9 +807,8 @@ function setSnow(){
 addEventListener('resize',()=>{if(prefs.snow)sizeCv()});
 let setTimer;
 async function cleanupUploads(){
- if(!isOwner())return;
  try{const d=await api('/api/cleanup',{method:'POST',body:{}});status('Удалено незавершённых загрузок: '+d.removed)}
- catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code');syncOwnerUI()}status('Ошибка: '+e.message,1)}
+ catch(e){status('Ошибка: '+e.message,1)}
 }
 
 const openSet=()=>{clearTimeout(setTimer);const o=$('#setOv');o.classList.remove('out');drawSettings();o.hidden=false};
@@ -892,27 +845,9 @@ document.addEventListener('click',e=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSet()});
 addEventListener('hashchange',route);
-$('#loginForm').onsubmit=async e=>{
- e.preventDefault();
- const v=$('#loginCode').value.trim();
- if(!v)return;
- const btn=$('#loginForm .login-btn'), err=$('#loginErr');
- err.hidden=true; btn.disabled=true; btn.textContent='Вход…';
- try{
-  code=v;
-  await api('/api/auth');
-  localStorage.setItem('foto_code',code);
-  unlock();
- }catch(ex){
-  code=localStorage.getItem('foto_code')||'';
-  err.textContent=ex.status===401?'Неверный код':'Ошибка: '+ex.message;
-  err.hidden=false;
-  $('#loginCode').focus();
- }finally{btn.disabled=false;btn.textContent='Войти'}
-};
 applyPrefs();
 drawSettings();
-if(code){syncOwnerUI();tryUnlock()}else{showLogin()}
+route();
 </script>
 </body>
 </html>
