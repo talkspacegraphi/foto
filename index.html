@@ -27,9 +27,11 @@ html{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 .top{position:sticky;top:12px;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;width:min(1100px,calc(100% - 24px));margin:12px auto 0;padding:0 12px 0 20px;border:1px solid var(--bd);border-radius:22px;background:linear-gradient(135deg,var(--gl2),var(--glass));box-shadow:0 8px 32px var(--shadow),inset 0 1px 0 var(--gl2);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);animation:drop .6s var(--e) both;transition:background .5s,border-color .5s}
 .brand{justify-self:start;font:800 16px Unbounded,Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .25s}.brand:hover{opacity:.6}
 .hr{justify-self:end;display:flex;gap:6px}
-.top .up{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;background:var(--fg);color:var(--bg);transition:transform .25s ease,filter .3s}
-.top .up:hover{transform:scale(1.06)}
-.top .up:active{transform:scale(.95)}
+.top .up{width:40px;height:40px;padding:0;gap:0;border:0;border-radius:999px;justify-content:center;overflow:hidden;background:transparent;color:var(--fg);transition:width .5s cubic-bezier(.65,0,.35,1),gap .5s cubic-bezier(.65,0,.35,1),background .3s,color .3s,transform .25s ease}
+.top .up:hover{width:150px;gap:8px;background:var(--fg);color:var(--bg)}
+.top .up:active{transform:scale(.96)}
+.top .up-t{max-width:0;opacity:0;white-space:nowrap;overflow:hidden;transition:max-width .5s cubic-bezier(.65,0,.35,1),opacity .2s ease}
+.top .up:hover .up-t{max-width:120px;opacity:1;transition:max-width .5s cubic-bezier(.65,0,.35,1),opacity .35s ease .15s}
 
 /* buttons */
 .btn{height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap;transition:transform .3s var(--e),background .3s,color .3s,border-color .3s,opacity .3s}
@@ -64,6 +66,8 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .back:hover{color:var(--fg);transform:translateX(-3px)}
 .ph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:26px}
 .ph h2{font:800 clamp(24px,4vw,38px)/1.15 Unbounded,Manrope,sans-serif;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.ttl{border-radius:10px;padding:2px 8px;margin-left:-8px;cursor:text;outline:none;transition:background .3s}
+.ttl:hover,.ttl:focus{background:rgba(127,127,127,.14)}
 .ph p{margin:6px 0 0;color:var(--mut);font-size:14px}
 .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ph .acts{margin-left:auto}
@@ -143,6 +147,8 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .veil div{padding:50px 70px;border:1px dashed var(--fg);border-radius:30px;font:800 22px Unbounded,Manrope,sans-serif;animation:pulse 1.6s ease-in-out infinite}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,24px);opacity:0;z-index:100;display:flex;gap:9px;align-items:center;max-width:calc(100% - 32px);background:var(--pri);color:var(--prifg);border-radius:14px;padding:12px 18px;font-size:13px;font-weight:700;transition:opacity .4s var(--e),transform .5s var(--e);pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.cancelUp{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:101;background:var(--surf);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.cancelUp[hidden]{display:none}
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -167,9 +173,14 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  .cbtn{width:30px;height:30px}
  .ph .acts,.fi .acts{margin-left:0;width:100%}
  .ph .acts .btn,.fi .acts .btn{flex:1}
- .sheet{border-radius:22px}
+ .sheet{border-radius:22px;width:100%}
  .tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+ .ph{gap:10px;margin-bottom:18px}
+ .ph h2{font-size:24px}
+ .fi{gap:14px}
+ .btn{height:44px}
 }
+@media(hover:none){.card:hover{transform:none;border-color:var(--line)}.card:hover>img,.card:hover>video{transform:none}}
 @media(max-width:380px){.brand{font-size:14px;letter-spacing:.08em}.top{padding:0 8px 0 12px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -196,7 +207,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <header class="top">
  <a class="brand" href="#/" data-nav>Фото</a>
- <button class="btn pri up" id="upBtn" aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg></button>
+ <button class="btn pri up" id="upBtn" aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
  <div class="hr">
   <button class="btn ib" id="thBtn" aria-label="Тема"></button>
   <button class="btn ib" id="stBtn" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -216,7 +227,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <main class="view" id="vAlbum" hidden>
  <a class="back" href="#/" data-nav><svg class="i"><use href="#i-back"/></svg>На главную</a>
- <div class="ph"><div><h2 id="aTitle"></h2><p id="aMeta"></p></div><div class="acts" id="aActs"></div></div>
+ <div class="ph"><div><h2 id="aTitle" class="ttl" contenteditable="true" spellcheck="false" title="Нажми, чтобы переименовать"></h2><p id="aMeta"></p></div><div class="acts" id="aActs"></div></div>
  <div class="grid" id="aGrid"></div>
 </main>
 
@@ -239,6 +250,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <div class="veil" id="veil" hidden><div>Отпусти, чтобы загрузить</div></div>
 <div class="toast" id="toast"></div>
+<button class="btn cancelUp" id="upCancel" hidden onclick="ctl&&ctl.abort()">Отменить загрузку</button>
 <input id="file" type="file" hidden multiple accept="image/*,video/*,audio/*">
 
 <script>
@@ -246,7 +258,7 @@ const API='https://foto-api.gdfhgdfdgd.workers.dev'; // сюда адрес тв
 const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MAX=5*1024**3, PART=16*1024*1024, CONC=3, STRIP_MAX=300*1024*1024;
+const MAX=5*1024**3, PART=16*1024*1024, CONC=6, STRIP_MAX=300*1024*1024;
 let code=localStorage.getItem('foto_code')||'', cur={view:'home',album:null}, stage=[], target=null, busy=false, tt;
 
 /* настройки */
@@ -284,7 +296,7 @@ async function api(path,o={}){
  const headers={'x-code':code};let body=o.body;
  if(o.raw)headers['content-type']='application/octet-stream';
  else if(o.body!==undefined){headers['content-type']='application/json';body=JSON.stringify(o.body)}
- const r=await fetch(API+path,{method:o.method||'GET',headers,body});
+ const r=await fetch(API+path,{method:o.method||'GET',headers,body,signal:o.signal});
  const d=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error(d.error||'Ошибка '+r.status);e.status=r.status;throw e}
  return d;
@@ -315,14 +327,28 @@ function route(){
  setView('home');document.title='Фото';
 }
 async function showAlbum(folder){
- setView('album');cur.album=folder;const info=parseFolder(folder);document.title=info.title+' — Фото';
- $('#aTitle').textContent=info.title;$('#aMeta').textContent='Загружаю…';$('#aGrid').innerHTML='';$('#aActs').innerHTML='';
- let items=[],title='';try{const d=await api('/api/album?folder='+enc(folder));items=d.items||[];title=d.title||''}catch(e){$('#aMeta').textContent='Не удалось загрузить альбом: '+e.message;$('#aGrid').innerHTML='';return}
- $('#aTitle').textContent=title||info.title;document.title=(title||info.title)+' — Фото';
- const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
- $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
- $('#aActs').innerHTML=`<button class="btn" data-open="pick">${ic('plus')}Добавить</button><button class="btn" data-rename="${safe(folder)}">Переименовать</button><button class="btn pri" data-copy="${safe(albumLink(folder))}" data-msg="Ссылка на альбом скопирована">${ic('link')}Ссылка на альбом</button>`;
- $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
+ setView('album');cur.album=folder;const info=parseFolder(folder);
+ const seed=fresh&&fresh.folder===folder?fresh.items:[];fresh=null;
+ document.title=info.title+' — Фото';
+ if(document.activeElement!==ttl)ttl.textContent=info.title;
+ $('#aMeta').textContent=seed.length?'':'Загружаю…';
+ $('#aActs').innerHTML=`<button class="btn" data-open="pick">${ic('plus')}Добавить</button><button class="btn pri" data-copy="${safe(albumLink(folder))}" data-msg="Ссылка на альбом скопирована">${ic('link')}Ссылка на альбом</button>`;
+ const render=(items,title)=>{
+  if(cur.album!==folder)return;
+  if(document.activeElement!==ttl)ttl.textContent=title||info.title;
+  ttl.dataset.v=title||info.title;document.title=(title||info.title)+' — Фото';
+  const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
+  $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
+  $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
+ };
+ if(seed.length)render(seed,'');
+ try{
+  const d=await api('/api/album?folder='+enc(folder));
+  const server=d.items||[];const keys=new Set(server.map(x=>x.key));
+  render([...server,...seed.filter(x=>!keys.has(x.key))],d.title||'');
+ }catch(e){
+  if(!seed.length){$('#aMeta').textContent='Не удалось загрузить альбом: '+e.message;$('#aGrid').innerHTML=''}
+ }
 }
 async function showFile(key){
  setView('file');
@@ -361,9 +387,9 @@ function stageFiles(files,t){
 }
 
 /* upload: multipart через Worker → R2/B2, части по 16 МБ, 3 параллельно */
-async function uploadFile(key,file,muted,name,onBytes){
+async function uploadFile(key,file,muted,name,onBytes,sig){
  const ct=file.type||'application/octet-stream';
- const c=await api('/api/upload/create',{method:'POST',body:{key,contentType:ct,size:file.size,muted,name}});
+ const c=await api('/api/upload/create',{method:'POST',body:{key,contentType:ct,size:file.size,muted,name},signal:sig});
  const n=Math.max(1,Math.ceil(file.size/PART)),parts=new Array(n);let next=0;
  const worker=async()=>{
   while(next<n){
@@ -371,8 +397,8 @@ async function uploadFile(key,file,muted,name,onBytes){
    const url=`/api/upload/part?key=${enc(key)}&uploadId=${enc(c.uploadId)}&n=${i+1}`;
    let p,tries=0;
    for(;;){
-    try{p=await api(url,{method:'PUT',body:chunk,raw:true});break}
-    catch(e){if(e.status===401||++tries>=4)throw e;await sleep(700*tries)}
+    try{p=await api(url,{method:'PUT',body:chunk,raw:true,signal:sig});break}
+    catch(e){if(sig?.aborted||e.status===401||++tries>=4)throw e;await sleep(700*tries)}
    }
    parts[i]={partNumber:i+1,etag:p.etag};onBytes(chunk.size);
   }
@@ -385,35 +411,47 @@ async function uploadFile(key,file,muted,name,onBytes){
   throw e;
  }
 }
+let fresh=null, ctl=null;
 async function upload(){
  if(busy||!stage.length)return;
- busy=true;
+ busy=true;ctl=new AbortController();$('#upCancel').hidden=false;
  const folder=target||newFolder('');
- const done=[];let fails=0,authFail=false;
- for(const s of stage){
+ const total=stage.reduce((a,s)=>a+s.file.size,0)||1;
+ const done=[];let fails=0,sent=0;
+ for(const [i,s] of stage.entries()){
+  const show=()=>prog('Загружаю '+(i+1)+' из '+stage.length+': '+Math.min(100,Math.floor(sent/total*100))+'%');
   try{
    const key=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'-'+slug(s.file.name,s.file.type);
-   prog('Загружаю '+(done.length+fails+1)+' из '+stage.length+'…');
-   await uploadFile(key,s.file,false,s.file.name.slice(0,200),()=>{});
-   done.push(key);
+   show();
+   let last=0;
+   await uploadFile(key,s.file,false,s.file.name.slice(0,200),n=>{sent+=n-last;last=n;show()},ctl.signal);
+   sent+=s.file.size-last;
+   const t=s.file.type||'';
+   done.push({key,label:s.file.name.slice(0,200),type:t.startsWith('video')?'video':t.startsWith('audio')?'audio':'image',size:s.file.size,muted:false});
   }catch(e){
-   if(e.status===401){authFail=true;code='';localStorage.removeItem('foto_code');status('Неверный код загрузки',1);break}
+   if(ctl.signal.aborted){status('Загрузка отменена',1);break}
+   if(e.status===401){code='';localStorage.removeItem('foto_code');status('Неверный код загрузки',1);break}
    fails++;console.error(e);status('Ошибка: '+e.message,1);
   }
  }
- busy=false;stage=[];
+ busy=false;stage=[];ctl=null;$('#upCancel').hidden=true;
  if(!done.length)return;
  if(fails)status('Не загружено файлов: '+fails,1);
+ fresh={folder,items:done};
  go('#/a/'+folder);
 }
 
-async function renameAlbum(folder){
- if(!code){const c=prompt('Код загрузки');if(!c||!c.trim())return;code=c.trim();localStorage.setItem('foto_code',code)}
- const t=prompt('Новое название альбома',$('#aTitle').textContent);
- if(t===null)return;
- try{await api('/api/album/rename',{method:'POST',body:{folder,title:t.trim()}});status('Название сохранено');showAlbum(folder)}
- catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}status('Ошибка: '+e.message,1)}
+const ttl=$('#aTitle');
+async function saveTitle(folder,t){
+ if(!code){const c=prompt('Код загрузки');if(!c||!c.trim()){ttl.textContent=ttl.dataset.v;return}code=c.trim();localStorage.setItem('foto_code',code)}
+ try{await api('/api/album/rename',{method:'POST',body:{folder,title:t}});ttl.dataset.v=t;document.title=t+' — Фото';status('Название сохранено')}
+ catch(e){if(e.status===401){code='';localStorage.removeItem('foto_code')}ttl.textContent=ttl.dataset.v;status('Ошибка: '+e.message,1)}
 }
+ttl.onfocus=()=>{ttl.dataset.v=ttl.textContent};
+ttl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ttl.blur()}if(e.key==='Escape'){ttl.textContent=ttl.dataset.v;ttl.blur()}};
+ttl.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s+/g,' '))};
+ttl.onblur=()=>{const t=ttl.textContent.trim().slice(0,100);if(!cur.album)return;if(!t){ttl.textContent=ttl.dataset.v;return}if(t===ttl.dataset.v){ttl.textContent=t;return}saveTitle(cur.album,t)};
+
 
 /* input */
 const pick=()=>$('#file').click();
@@ -486,8 +524,7 @@ document.addEventListener('click',e=>{
  const ac=e.target.closest('#setAcc [data-a]');if(ac){prefs.accent=+ac.dataset.a;applyPrefs();drawSettings();return}
  if(e.target.closest('#setSnow')){prefs.snow=!prefs.snow;applyPrefs();drawSettings();return}
  const c=e.target.closest('[data-copy]');if(c){e.preventDefault();copy(c.dataset.copy,c.dataset.msg);return}
- const rn=e.target.closest('[data-rename]');if(rn){renameAlbum(rn.dataset.rename);return}
- const o=e.target.closest('[data-open]');if(o){pick();return}
+  const o=e.target.closest('[data-open]');if(o){pick();return}
  const m=e.target.closest('[data-mute]');
  if(m){const v=$('#stage video');if(!v)return;v.muted=!v.muted;m.innerHTML=ic(v.muted?'mute':'vol')+'<span>'+(v.muted?'Включить звук':'Выключить звук')+'</span>'}
 });
