@@ -168,6 +168,19 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .fi h2{margin:0;font-size:18px;overflow-wrap:anywhere}.fi p{margin:2px 0 0;color:var(--mut);font-size:13px}
 .fi .acts{margin-left:auto}
 
+.vp.nomute .vp-vol{display:none}
+.mutebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.mutebox .hint{flex-basis:100%;margin:0;color:var(--mut);font-size:12px}
+.mutebox .save{margin-left:auto}
+.ibtn:disabled{opacity:.35;pointer-events:none}
+.chk{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;user-select:none}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .bx{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line2);display:grid;place-items:center;transition:background .25s,border-color .25s}
+.chk .bx .i{width:15px;height:15px;opacity:0;transform:scale(.5);transition:opacity .2s,transform .3s var(--e)}
+.chk input:checked+.bx{background:var(--pri);border-color:var(--pri);color:var(--prifg)}
+.chk input:checked+.bx .i{opacity:1;transform:none}
+.chk input:focus-visible+.bx{outline:2px solid var(--fg);outline-offset:2px}
+
 /* composer / modal / settings */
 .ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:var(--ov);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fade .3s ease both}
 .sheet{width:min(680px,100%);max-height:92vh;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:26px;background:var(--surf);animation:pop .45s var(--e) both}
@@ -311,6 +324,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <a class="back" id="fBack" href="#/" data-nav><svg class="i"><use href="#i-back"/></svg><span></span></a>
  <div class="stage" id="stage"></div>
  <div class="fi"><div><h2 id="fName"></h2><p id="fMeta"></p></div><div class="acts" id="fActs"></div></div>
+ <div class="mutebox" id="muteBox" hidden><label class="chk"><input type="checkbox" id="muteChk"><span class="bx"><svg class="i"><use href="#i-ok"/></svg></span>Вырезать звук</label><button class="ibtn save" id="muteSave" type="button" disabled aria-label="Сохранить"><svg class="i"><use href="#i-ok"/></svg><span class="tip">Сохранить</span></button><p class="hint">Видео станет без звука для всех. Эту настройку видите только вы, её можно отключить в любой момент.</p></div>
 </main>
 
 <footer class="foot">by <b>ilyxa haruki</b></footer>
@@ -343,7 +357,6 @@ const OWNED='foto_owned';
 const getOwned=()=>{try{return JSON.parse(localStorage.getItem(OWNED)||'[]')}catch(e){return[]}};
 const markOwned=f=>{if(!f)return;try{const a=getOwned().filter(x=>x!==f);a.unshift(f);if(a.length>200)a.length=200;localStorage.setItem(OWNED,JSON.stringify(a))}catch(e){}};
 const isAlbumOwner=f=>!!f&&getOwned().includes(f);
-const isOwner=()=>true;
 
 /* настройки */
 const PREFS=JSON.parse(localStorage.getItem('foto_prefs')||'{}');
@@ -448,9 +461,10 @@ function fileCard(x,i=0){
  const disp=niceName(x.label)||x.label;
  const folder=x.key.includes('/')?x.key.split('/')[0]:'';
  const href=fileHref(x.key);
+ const del=isAlbumOwner(folder)?`<button class="cbtn" data-del="${safe(x.key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить" title="Удалить">${ic('trash')}</button>`:'';
  return`<article class="card" style="--d:${i}">${mediaHTML(x)}${x.muted?'<span class="tag">без звука</span>':''}
   <a class="lnk" data-nav href="${href}" aria-label="${safe(x.label)}"></a>
-  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a><button class="cbtn" data-del="${safe(x.key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить" title="Удалить">${ic('trash')}</button></div>
+  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a>${del}</div>
  </article>`;
 }
 
@@ -471,7 +485,10 @@ function route(){
   if(!folder){setView('home');document.title='Фото';status('Альбом не найден. Ссылка повреждена или устарела.',1);renderRecent();return}
   if(fPart){
    const fk=b64d(fPart);
-   if(fk&&fk.startsWith(folder+'/'))return showFile(fk);
+   if(fk){
+    const full=fk.startsWith(folder+'/')?fk:folder+'/'+fk;
+    return showFile(full);
+   }
   }
   return showAlbum(folder);
  }
@@ -516,17 +533,18 @@ async function showFile(key){
  setView('file');
  const folder=key.includes('/')?key.split('/')[0]:null;
  $('#fBack').href=folder?albumLink(folder):'#/';$('#fBack span').textContent=folder?'К альбому':'На главную';
- const st=$('#stage');st.innerHTML='<div class="spin"></div>';
+ const st=$('#stage');st.innerHTML='<div class="spin"></div>';$('#muteBox').hidden=true;
  $('#fName').textContent='';$('#fMeta').textContent='';$('#fActs').innerHTML='';
  let x=null;try{x=await api('/api/meta?key='+enc(key))}catch(e){}
  if(!x){st.innerHTML='<div class="empty" style="border:0">Файл не найден</div>';document.title='Фото';return}
  const vq=x.type==='video'?(localStorage.getItem('foto_vq')||'auto'):'auto';
  const src=mediaUrl(key,false,vq);
  if(x.type==='image')st.innerHTML=`<img src="${src}" alt="${safe(x.label)}">`;
- else if(x.type==='video')st.innerHTML=`<div class="vp paused" id="vp" tabindex="0"><video src="${src}" playsinline preload="metadata"${x.muted?' muted':''}></video><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
+ else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${src}" playsinline preload="metadata"${x.muted?' muted':''}></video><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
  else if(x.type==='audio')st.innerHTML=`<audio src="${src}" controls></audio>`;
  else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${mediaUrl(key,1)}" download>${ic('dl')}Скачать файл</a></div>`;
  if(x.type==='video')initPlayer($('#vp'),key);
+ setupMuteBox(x,key);
  const disp=niceName(x.label)||x.label;
  $('#fName').textContent=disp;
  $('#fName').title=x.label;
@@ -534,6 +552,20 @@ async function showFile(key){
  document.title=disp+' — Фото';
  $('#fActs').innerHTML=`<button class="ibtn" data-copy="${safe(pageLink(key))}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>
   <a class="ibtn" href="${mediaUrl(key,1)}" download="${safe(x.label)}" aria-label="Скачать">${ic('dl')}<span class="tip">Скачать</span></a>`+(isAlbumOwner(key.includes('/')?key.split('/')[0]:'')?`<button class="ibtn danger" data-del="${safe(key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить">${ic('trash')}<span class="tip">Удалить</span></button>`:'');
+}
+
+function setupMuteBox(x,key){
+ const box=$('#muteBox'),folder=key.includes('/')?key.split('/')[0]:'';
+ if(x.type!=='video'||!isAlbumOwner(folder)){box.hidden=true;return}
+ const chk=$('#muteChk'),btn=$('#muteSave');let saved=!!x.muted;
+ chk.checked=saved;btn.disabled=true;box.hidden=false;
+ chk.onchange=()=>{btn.disabled=chk.checked===saved};
+ btn.onclick=async()=>{
+  btn.disabled=true;const want=chk.checked;
+  try{await api('/api/file/mute',{method:'POST',body:{key,muted:want}});saved=want;const vp=$('#vp');if(vp&&vp._setLock)vp._setLock(want);toast(want?'Звук вырезан':'Звук возвращён')}
+  catch(e){chk.checked=saved;status('Ошибка: '+e.message,1)}
+  btn.disabled=chk.checked===saved;
+ };
 }
 
 function initPlayer(wrap,curKey){
@@ -557,7 +589,9 @@ function initPlayer(wrap,curKey){
  const startRaf=()=>{stopRaf();rafId=requestAnimationFrame(tick)};
  const syncTime=()=>{if(!rafId)renderTime()};
  const volIcon=()=> (v.muted||v.volume===0)?'mute':(v.volume<.5?'vol':'vol');
- const syncVol=()=>{if(volSlider)volSlider.value=String(v.muted?0:v.volume);if(muteBtn){muteBtn.innerHTML=ic(volIcon());muteBtn.setAttribute('aria-label',v.muted||v.volume===0?'Включить звук':'Выключить звук')}};
+ let locked=wrap.classList.contains('nomute');
+ const syncVol=()=>{if(locked&&!v.muted)v.muted=true;if(volSlider)volSlider.value=String(v.muted?0:v.volume);if(muteBtn){muteBtn.innerHTML=ic(volIcon());muteBtn.setAttribute('aria-label',v.muted||v.volume===0?'Включить звук':'Выключить звук')}};
+ wrap._setLock=on=>{locked=!!on;wrap.classList.toggle('nomute',locked);v.muted=locked;syncVol()};
  let skipT,skipAccum=0,skipDir=0;
  const showSkip=dir=>{
   const now=Date.now();
@@ -726,6 +760,7 @@ async function upload(){
  if(!done.length)return;
  if(fails)status('Не загружено файлов: '+fails,1);
  fresh={folder,items:done};
+ markOwned(folder);
  touchAlbumEntry(folder,parseFolder(folder).title);
  go('#/album/'+enc(folder));
 }
