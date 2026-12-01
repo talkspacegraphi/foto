@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Фото — альбомы, фото и видео по ссылке</title>
+<title>Фото</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;te
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* header */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px;padding:0 max(20px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:rgba(0,0,0,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:drop .6s var(--e) both}
+.top{position:sticky;top:12px;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;width:min(1100px,calc(100% - 24px));margin:12px auto 0;padding:0 14px 0 20px;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04));box-shadow:0 8px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);animation:drop .6s var(--e) both}
+.top .btn{justify-self:end}
+.foot{padding:34px 20px 44px;text-align:center;color:#666;font-size:13px;letter-spacing:.04em}
 .brand{font:800 16px Unbounded,Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .25s}.brand:hover{opacity:.6}
 
 /* buttons */
@@ -123,7 +125,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 
 @media(max-width:720px){
- .top{height:58px}
+ .top{height:56px;top:8px;margin-top:8px;border-radius:18px}
  .view{padding:28px 16px 70px}
  .home{margin-top:3vh}
  .drop{padding:20px;gap:14px}
@@ -157,7 +159,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 </defs></svg>
 
 <header class="top">
- <a class="brand" href="/" data-nav>Фото</a>
+ <span></span><a class="brand" href="/" data-nav>Фото</a>
  <button class="btn pri up" id="upBtn"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
 </header>
 
@@ -184,10 +186,11 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <div class="fi"><div><h2 id="fName"></h2><p id="fMeta"></p></div><div class="acts" id="fActs"></div></div>
 </main>
 
+<footer class="foot">by ilyxa haruki</footer>
 <div class="ov" id="composer" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cT">
  <div class="sh"><h3 id="cT">Новая загрузка</h3><button class="btn ib" id="cX" aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="sb">
-  <div id="cMode" style="display:grid;gap:12px"><div class="seg"><button data-m="album">Альбом</button><button data-m="single">Отдельные файлы</button></div>
+  <div id="cMode" style="display:grid;gap:12px">
   <input class="field" id="aName" maxlength="60" placeholder="Название альбома (необязательно)"></div>
   <div class="tiles" id="tiles"></div>
   <input class="field" id="cCode" type="password" placeholder="Код загрузки" autocomplete="off">
@@ -200,7 +203,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <input id="file" type="file" hidden multiple accept="image/*,video/*,audio/*">
 
 <script>
-const API='https://foto-api.gdfhgdfdgd.workers.dev/'; // сюда адрес твоего Worker
+const API='https://foto-api.gdfhgdfdgd.workers.dev'; // сюда адрес твоего Worker
 const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -263,7 +266,7 @@ function route(){
  const p=new URLSearchParams(location.search);
  if(p.get('file'))return showFile(p.get('file'));
  if(p.get('album'))return showAlbum(p.get('album'));
- setView('home');document.title='Фото — альбомы, фото и видео по ссылке';
+ setView('home');document.title='Фото';
 }
 async function showAlbum(folder){
  setView('album');cur.album=folder;const info=parseFolder(folder);document.title=info.title+' — Фото';
@@ -303,7 +306,7 @@ function stageFiles(files,t){
  for(const f of files){const k=kindOf(f.name,f.type);if(k==='file')continue;if(f.size>MAX){big++;continue}ok.push(f)}
  if(big)toast('Некоторые файлы больше 5 ГБ и пропущены');
  if(!ok.length){if(!big)toast('Этот формат не поддерживается');return}
- if(!stage.length){target=t;mode=ok.length>1?'album':'single';$('#aName').value=''}
+ if(!stage.length){target=t;mode='album';$('#aName').value=''}
  for(const f of ok){const k=kindOf(f.name,f.type);stage.push({id:Math.random().toString(36).slice(2),file:f,type:k,url:k==='audio'?'':URL.createObjectURL(f),mute:false})}
  $('#composer').hidden=false;drawComposer();
 }
@@ -311,7 +314,7 @@ function drawComposer(){
  $('#cT').textContent=target?'Добавить в «'+parseFolder(target).title+'»':'Новая загрузка';
  $('#cMode').hidden=!!target;
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
- $('#aName').hidden=mode!=='album';
+ 
  $('#cCode').hidden=!!code;
  $('#tiles').innerHTML=stage.map(s=>{
   const m=s.type==='image'?`<img src="${s.url}" alt="">`:s.type==='video'?`<video src="${s.url}#t=0.1" muted preload="metadata"></video>`:`<div class="aud">${ic('music')}</div>`;
@@ -372,7 +375,7 @@ async function upload(){
  const typed=$('#cCode').value.trim();if(typed&&!code){code=typed;localStorage.setItem('foto_code',code)}
  if(!code){toast('Введи код загрузки');$('#cCode').hidden=false;$('#cCode').focus();return}
  busy=true;$('#cGo').disabled=true;$('#pg').style.display='block';
- const folder=target||(mode==='album'?newFolder($('#aName').value.trim()):null);
+ const folder=target||newFolder($('#aName').value.trim());
  const total=stage.reduce((a,s)=>a+s.file.size,0);let sent=0,fails=0,authFail=false;const done=[];
  const setPct=()=>{$('#pg i').style.width=Math.min(100,sent/total*100).toFixed(1)+'%'};
  for(const s of stage){
