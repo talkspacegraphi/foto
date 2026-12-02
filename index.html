@@ -626,7 +626,7 @@ async function run(job){
   const codec=vt.codec;
   const webm=codec==='vp8'||codec==='vp9'||codec==='av1';
   if(webm&&est>MAX_WEBM)throw new Error('Этот WebM слишком большой для обработки в браузере');
-  const format=webm?new mb.WebMOutputFormat():new mb.Mp4OutputFormat({fastStart:false});
+  const format=webm?new mb.WebMOutputFormat():new mb.Mp4OutputFormat({fastStart:(job.edit&&job.edit.fast)?'in-memory':false});
   const frac=ed&&ed.dur>0&&ed.trim?Math.min(1,Math.max(.02,(ed.end-ed.start)/ed.dur)):1;
   const estOut=Math.max(1,Math.round(est*frac));
   const created=await call(base,'/api/upload/create',owner,{key,contentType:format.mimeType,size:estOut,name:job.name||''});
@@ -980,7 +980,7 @@ async function showAlbum(folder){
    $('#aGrid').innerHTML='<div class="empty">Здесь ничего нет. Возможно, альбом удалили или он удалился сам после 14 дней без просмотров.</div>';
    return;
   }
-  render(merged,d.title||'');
+  render(merged,d.title||'');setTimeout(()=>backfillThumbs(folder,merged),1200);
  }catch(e){
   if(my!==nav)return;
   if(!first.length){$('#aMeta').textContent='Не удалось загрузить альбом: '+e.message;$('#aGrid').innerHTML=''}
@@ -1909,12 +1909,16 @@ async function upload(){
  // и перерисовка тоста на каждое из них только тормозит вкладку.
  const show=()=>{const now=Date.now();if(now-showT<160)return;showT=now;prog('Загружаю '+Math.min(finished+1,files.length)+' из '+files.length+': '+Math.min(100,Math.floor(sent/total*100))+'%')};
  const run=async i=>{
-  const s=files[i],f=s.type==='image'?await stripExif(s.file):s.file,ct=mimeOf(f);
+  const s=files[i],f=s.type==='image'?await stripExif(await shrinkPhoto(s.file)):s.file,ct=mimeOf(f);
   const key=folder+'/'+KIND_CH[s.type]+rnd(7)+'-'+slug(f.name,ct);
   const tp=makeThumb(f,s.type);
   try{
    const thumbJob=tp.then(async tb=>{if(!tb||sig.aborted)return false;try{await uploadFile(key+'@t',tb,'image/jpeg','',()=>{},sig);return true}catch(e){return false}}).catch(()=>false);
-    await uploadFile(key,f,ct,f.name.slice(0,200),d=>{sent+=d;show()},sig);
+    let remuxed=false;
+    if(s.type==='video'&&!IS_MOBILE&&f.size<=200*1024*1024&&/\.(mp4|m4v|mov)$/i.test(f.name)&&await needsFaststart(f)){
+     try{await remuxUpload(key,f);sent+=f.size;show();remuxed=true}catch(e){console.warn('remux',e)}
+    }
+    if(!remuxed)await uploadFile(key,f,ct,f.name.slice(0,200),d=>{sent+=d;show()},sig);
     const thumb=await thumbJob;
    if(s.type==='video')keepLocal(key,f);
    results[i]={key,label:f.name.slice(0,200),type:s.type,size:f.size,muted:false,thumb};
@@ -2116,6 +2120,89 @@ async function stripExif(file){
  fix(document);let q=0;
  new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;fix(document)},200)}).observe(document.body,{childList:true,subtree:true});
 })();
+
+// ---- сжатие очень больших JPEG (>4 МБ -> до 2560 px), можно отключить в настройках ----
+const KEEP='foto_keeporig';
+async function shrinkPhoto(file){
+ try{
+  if(file.type!=='image/jpeg'||file.size<4*1024*1024||localStorage.getItem(KEEP)==='1')return file;
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,2560/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+  if(!blob||blob.size>=file.size*.9)return file;
+  return new File([blob],file.name,{type:'image/jpeg',lastModified:file.lastModified});
+ }catch(e){return file}
+}
+(function(){
+ const a=document.querySelector('#keyCopy');if(!a)return;
+ a.insertAdjacentHTML('afterend','<button class="btn" id="keepBtn" type="button"></button>');
+ const b=document.querySelector('#keepBtn');
+ const draw=()=>{b.textContent='Сжимать большие фото: '+(localStorage.getItem(KEEP)==='1'?'выкл':'вкл')};
+ draw();b.onclick=()=>{try{localStorage.setItem(KEEP,localStorage.getItem(KEEP)==='1'?'0':'1')}catch(e){}draw()};
+})();
+// ---- mp4: перенос moov в начало (быстрый старт видео), без перекодирования ----
+const IS_MOBILE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+async function needsFaststart(file){
+ try{
+  let pos=0;
+  for(let n=0;pos<file.size&&n<40;n++){
+   const dv=new DataView(await file.slice(pos,pos+16).arrayBuffer());
+   if(dv.byteLength<8)return false;
+   let sz=dv.getUint32(0);const type=String.fromCharCode(dv.getUint8(4),dv.getUint8(5),dv.getUint8(6),dv.getUint8(7));
+   if(type==='moov')return false;
+   if(type==='mdat')return true;
+   if(sz===1&&dv.byteLength>=16)sz=Number(dv.getBigUint64(8));
+   if(sz<8)return false;
+   pos+=sz;
+  }
+ }catch(e){}
+ return false;
+}
+let remuxQ=Promise.resolve();
+function remuxUpload(key,f){
+ const job=()=>stripRun({key,blob:f,name:f.name.slice(0,200),size:f.size,edit:{start:0,end:0,dur:0,trim:false,cuts:[],noAudio:false,exact:false,fast:true}},()=>{});
+ const p=remuxQ.then(job,job);remuxQ=p.catch(()=>{});return p;
+}
+// ---- владелец: догенерация недостающих превью при открытии альбома ----
+const BF=new Set();
+async function thumbFromUrl(url){
+ const v=document.createElement('video');v.crossOrigin='anonymous';v.muted=true;v.playsInline=true;v.preload='auto';
+ const wait=ev=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(0),15000);v.addEventListener(ev,()=>{clearTimeout(t);res()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);rej(0)},{once:true})});
+ try{
+  v.src=url;await wait('loadeddata');const s=wait('seeked');v.currentTime=Math.min(1,(v.duration||1)/10);await s;
+  const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return null;
+  const k=Math.min(1,480/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+ }catch(e){return null}finally{try{v.removeAttribute('src');v.load()}catch(e){}}
+}
+function applyThumb(x){
+ x.thumb=true;
+ const del=document.querySelector('[data-del="'+CSS.escape(x.key)+'"]'),card=del&&del.closest('article');if(!card)return;
+ const url=mediaUrl(x.key+'@t'),img=card.querySelector('img');
+ if(img)img.src=url;else{const v=card.querySelector('video');if(v){const i=document.createElement('img');i.alt='';i.decoding='async';i.src=url;v.replaceWith(i)}}
+}
+async function backfillThumbs(folder,items){
+ if(!isAlbumOwner(folder)||document.hidden)return;
+ const miss=items.filter(x=>!x.thumb&&(x.type==='image'||x.type==='video')&&!BF.has(x.key)).slice(0,12);
+ for(const x of miss){
+  if(cur.album!==folder||busy)break;
+  BF.add(x.key);
+  try{
+   let tb=null;
+   if(x.type==='image'){
+    if(x.size>30*1024*1024)continue;
+    const r=await fetch(mediaUrl(x.key));if(!r.ok)continue;
+    const b=await r.blob();tb=await makeThumb(new File([b],'x',{type:b.type}),'image');
+   }else tb=await thumbFromUrl(mediaUrl(x.key));
+   if(!tb)continue;
+   await uploadFile(x.key+'@t',tb,'image/jpeg','',()=>{},null);
+   applyThumb(x);
+  }catch(e){}
+ }
+}
 // ---- PWA ----
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
