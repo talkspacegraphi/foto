@@ -173,34 +173,6 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .mutebox .mbx b{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
 .mutebox .hint{margin:0;color:var(--mut);font-size:12px;line-height:1.35}
 .mutebox .btn{margin-left:auto}
-/* Редактор видео */
-.sheet.ed{width:min(1000px,100%)}
-.ed-main{padding:14px 20px 0;display:grid;gap:14px;overflow:auto;min-height:0;flex:1 1 auto}
-.ed-stage{background:#000;border-radius:16px;overflow:hidden;display:grid;place-items:center;min-height:180px}
-.ed-stage video{display:block;width:100%;max-height:44vh;background:#000}
-.ed-tl{user-select:none;padding:0 0 4px}
-.ed-ruler{position:relative;height:15px;margin-left:62px;color:var(--mut);font:600 10px/1 Manrope,sans-serif}
-.ed-ruler span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-.ed-ruler i{position:absolute;bottom:0;width:1px;height:4px;background:var(--line2);transform:translateX(-50%)}
-.ed-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;margin-top:6px}
-.ed-cap{font:700 11px/1.2 Manrope,sans-serif;color:var(--mut);text-align:right}
-.ed-track{position:relative;height:46px;border-radius:12px;background:var(--seg);border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:pointer}
-.ed-audio{height:40px}
-.ed-audio.noaud{opacity:.45;cursor:default}
-.ed-dim{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.55);z-index:2;pointer-events:none}
-.ed-dim.l{left:0}.ed-dim.r{right:0}
-.ed-sel{position:absolute;top:0;bottom:0;border-left:2px solid #fff;border-right:2px solid #fff;background:rgba(255,255,255,.1);z-index:1;pointer-events:none}
-.ed-h{position:absolute;top:0;bottom:0;width:20px;transform:translateX(-50%);border:0;background:none;cursor:ew-resize;z-index:6;padding:0}
-.ed-h::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:32px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.ed-wave{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,transparent 1px 3px);opacity:.45}
-.ed-mutes{position:absolute;inset:0;z-index:3;pointer-events:none}
-.ed-mute{position:absolute;top:0;bottom:0;border:0;padding:0;cursor:pointer;pointer-events:auto;background:repeating-linear-gradient(135deg,rgba(255,77,77,.55) 0 6px,rgba(255,77,77,.3) 6px 12px)}
-.ed-asel{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.18);border:1px dashed rgba(255,255,255,.8);z-index:4;pointer-events:none}
-.ed-play{position:absolute;top:0;bottom:0;width:2px;background:#ff4d4d;z-index:7;pointer-events:none;transform:translateX(-1px)}
-.ed-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.ed-tools .hint{flex:1;min-width:150px;margin:0;color:var(--mut);font-size:12px;line-height:1.35}
-.ed-tools .btn{height:36px;padding:0 13px;font-size:13px}
-@media(max-width:640px){.ed-main{padding:12px 14px 0}.ed-stage video{max-height:32vh}.ed-row{grid-template-columns:40px minmax(0,1fr)}.ed-ruler{margin-left:50px}}
 .homeCols{display:grid;grid-template-columns:minmax(250px,36%) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
 .homeCols .home{max-width:none;margin:0}
 .homeCols h1{font-size:clamp(34px,5.2vw,58px)}
@@ -321,6 +293,75 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 @media(hover:none){.card:hover{transform:none;border-color:var(--line)}.card:hover>img,.card:hover>video{transform:none}}
 @media(max-width:380px){.brand{font-size:14px;letter-spacing:.08em}.top{padding:0 8px 0 12px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.editbox{margin-top:10px}
+.editbox .btn{margin-left:auto}
+.ov.edo{grid-template-columns:minmax(0,1fr)}
+.sheet.ed{width:min(1040px,100%);max-height:96vh;min-width:0}
+.ed-b{min-width:0}.ed-b>*{min-width:0}
+.ed-b{gap:14px;padding:16px 18px}
+.ed-view{position:sticky;top:0;z-index:8;border-radius:18px;overflow:hidden;background:#000;display:grid;place-items:center;flex-shrink:0}
+.ed-view video{display:block;width:100%;height:min(38vh,420px);background:#000;object-fit:contain}
+.ed-load{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);pointer-events:none;transition:opacity .25s}
+.ed-load.off{opacity:0}
+.ed-load .spin{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.28);border-top-color:#fff;animation:spin .8s linear infinite}
+.ed-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ed-pl{width:44px;height:44px;border-radius:50%;padding:0;flex-shrink:0}
+.ed-pl .i{fill:currentColor;stroke:none;width:18px;height:18px}
+.ed-time{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--mut);white-space:nowrap}.ed-time b{color:var(--fg)}
+.ed-zoom{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;font-weight:700}
+.ed-zoom input{width:140px;accent-color:var(--pri)}
+.ed-tlw{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:start}
+.ed-labs,.ed-in{display:grid;grid-template-rows:24px 58px 74px;gap:8px}
+.ed-labs span{display:flex;align-items:center;font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.02em}
+.ed-labs span:first-child{visibility:hidden}
+.ed-tl{overflow-x:auto;overflow-y:hidden;padding-bottom:8px;scrollbar-width:thin}
+.ed-in{position:relative;min-width:100%}
+.ed-ruler{position:relative;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line)}
+.ed-tk{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);padding-left:4px;font:600 10px/24px Manrope,sans-serif;color:var(--mut);white-space:nowrap;pointer-events:none}
+.ed-track{position:relative;border-radius:14px;background:var(--field);border:1px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.ed-vtrack{background:repeating-linear-gradient(90deg,var(--gl2) 0 1px,transparent 1px 26px),var(--field)}
+.ed-keep{position:absolute;top:0;bottom:0;border-top:3px solid var(--pri);border-bottom:3px solid var(--pri);background:var(--glass);pointer-events:none}
+.ed-dim{position:absolute;top:0;bottom:0;background:var(--ov);pointer-events:none}
+.ed-hd{position:absolute;top:0;bottom:0;width:16px;background:var(--pri);color:var(--prifg);display:grid;place-items:center;cursor:ew-resize;z-index:3}
+.ed-hd::before{content:'';position:absolute;top:0;bottom:0;left:-10px;right:-10px}
+.ed-hd::after{content:'';width:3px;height:22px;border-radius:3px;background:currentColor;opacity:.55}
+.ed-hd.s{border-radius:12px 0 0 12px}.ed-hd.e{border-radius:0 12px 12px 0}
+.ed-atrack canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.75;pointer-events:none}
+.ed-atrack.off{opacity:.45}
+.ed-ph-msg{position:absolute;left:0;right:0;top:0;padding:5px 10px;font-size:11px;font-weight:700;color:var(--mut);pointer-events:none;z-index:1;text-shadow:0 0 6px var(--bg)}
+.ed-seg,.ed-sel{position:absolute;top:0;bottom:0;border-left:2px solid #ff4d4d;border-right:2px solid #ff4d4d;cursor:pointer;z-index:2}
+.ed-seg{background:repeating-linear-gradient(135deg,rgba(255,77,77,.42) 0 6px,rgba(255,77,77,.16) 6px 12px)}
+.ed-seg>.i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));pointer-events:none}
+.ed-sel{background:rgba(61,139,255,.32);border-color:#3d8bff;cursor:ew-resize}
+.ed-seg.sel{outline:2px solid var(--fg);outline-offset:-2px}
+.ed-sh{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;z-index:4}
+.ed-sh.s{left:-8px}.ed-sh.e{right:-8px}
+.ed-sh::after{content:'';position:absolute;top:50%;left:5px;width:4px;height:26px;margin-top:-13px;border-radius:3px;background:var(--fg);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ed-phd{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);pointer-events:none;z-index:6}
+.ed-phd::before{content:'';position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.ed-acts{display:grid;gap:10px}
+.ed-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.ed-grp>b{font-size:13px;min-width:46px}
+.ed-info{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;flex:1;min-width:120px}
+.ed-grp .btn{height:36px;padding:0 13px;font-size:13px}
+.ed-grp .chk{font-size:13px;margin-left:auto}
+.ed-hint{margin:0;color:var(--mut);font-size:12px;line-height:1.4}
+.ed-pg{height:5px;border-radius:99px;background:var(--seg);overflow:hidden}
+.ed-pg i{display:block;height:100%;width:0;background:var(--fg);border-radius:99px;transition:width .3s}
+.ed-lock{pointer-events:none;opacity:.55}
+@media(max-width:720px){
+ .ed-b{padding:12px}
+ .ed-tlw{grid-template-columns:44px minmax(0,1fr);gap:6px}
+ .ed-zoom{margin-left:0;width:100%}.ed-zoom input{flex:1;width:auto}
+ .ed-grp .chk{margin-left:0;width:100%}
+ .sheet.ed{border-radius:18px;max-height:98vh}
+ .ov.edo{padding:6px}
+ .ed-view video{height:27vh}
+ .sheet.ed .sf{flex-wrap:wrap}
+ .sheet.ed .sf .sum{flex-basis:100%}
+ .sheet.ed .sf .btn{flex:1}
+}
 </style>
 </head>
 <body>
@@ -330,6 +371,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
@@ -342,7 +384,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
 <symbol id="i-fs" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
 <symbol id="i-fsexit" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></symbol>
-</defs><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-album" viewBox="0 0 24 24"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></symbol><symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 19l-9-7 9-7v14z"/><path d="M22 19l-9-7 9-7v14z"/></symbol><symbol id="i-fwd" viewBox="0 0 24 24"><path d="M13 5l9 7-9 7V5z"/><path d="M2 5l9 7-9 7V5z"/></symbol><symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></symbol></svg>
+</defs><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol><symbol id="i-album" viewBox="0 0 24 24"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></symbol><symbol id="i-rew" viewBox="0 0 24 24"><path d="M11 19l-9-7 9-7v14z"/><path d="M22 19l-9-7 9-7v14z"/></symbol><symbol id="i-fwd" viewBox="0 0 24 24"><path d="M13 5l9 7-9 7V5z"/><path d="M2 5l9 7-9 7V5z"/></symbol></svg>
 
 <canvas id="snow" hidden></canvas>
 
@@ -395,8 +437,8 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <a class="back" id="fBack" href="#/" data-nav><svg class="i"><use href="#i-back"/></svg><span></span></a>
  <div class="stage" id="stage"></div>
  <div class="fi"><div><h2 id="fName"></h2><p id="fMeta"></p></div><div class="acts" id="fActs"></div></div>
- <div class="mutebox" id="editBox" hidden><div class="mbx"><b>Редактор видео</b><p class="hint">Обрежь начало и конец, выключи звук на выбранных участках и сохрани — видео заменится в альбоме.</p></div><button class="btn pri" id="editGo" type="button">Редактор видео</button></div>
  <div class="mutebox" id="muteBox" hidden><div class="mbx"><b id="muteT">Звук в видео</b><p class="hint" id="muteHint"></p></div><button class="btn dng" id="muteGo" type="button">Убрать звук</button></div>
+ <div class="mutebox editbox" id="editBox" hidden><div class="mbx"><b>Редактор видео</b><p class="hint">Обрежь начало и конец, отключи звук на нужных кусках. Готовое видео сразу заменит старое в альбоме.</p></div><button class="btn pri" id="editGo" type="button"><svg class="i"><use href="#i-cut"/></svg>Редактор видео</button></div>
 </main>
 
 <footer class="foot">by <b>ilyxa haruki</b></footer>
@@ -411,24 +453,39 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  </div>
 </div></div>
 
+<div class="ov edo" id="edOv" hidden><div class="sheet ed" role="dialog" aria-modal="true" aria-labelledby="edT" tabindex="-1">
+ <div class="sh"><h3 id="edT">Редактор видео</h3><button class="btn ib" id="edX" type="button" aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="sb ed-b" id="edBody">
+  <div class="ed-view"><video id="edV" playsinline webkit-playsinline preload="auto"></video><div class="ed-load" id="edLoad"><span class="spin"></span></div></div>
+  <div class="ed-bar">
+   <button class="btn pri ed-pl" id="edPlay" type="button" aria-label="Играть"><svg class="i"><use href="#i-play"/></svg></button>
+   <div class="ed-time"><b id="edCur">0:00.0</b> / <span id="edDur">0:00.0</span></div>
+   <div class="ed-zoom"><span>Масштаб</span><input id="edZoom" type="range" min="1" max="40" step="0.5" value="1" aria-label="Масштаб дорожек"></div>
+  </div>
+  <div class="ed-tlw">
+   <div class="ed-labs"><span></span><span>Видео</span><span>Звук</span></div>
+   <div class="ed-tl" id="edTl"><div class="ed-in" id="edIn">
+    <div class="ed-ruler" id="edRuler"></div>
+    <div class="ed-track ed-vtrack" id="edVT"><div class="ed-dim" id="edDimL"></div><div class="ed-dim" id="edDimR"></div><div class="ed-keep" id="edKeep"></div><div class="ed-hd s" id="edHs" data-h="s"></div><div class="ed-hd e" id="edHe" data-h="e"></div></div>
+    <div class="ed-track ed-atrack" id="edAT"><canvas id="edWave" width="4000" height="74"></canvas><div class="ed-ph-msg" id="edAMsg" hidden></div><div id="edSegs"></div><div class="ed-sel" id="edSel" hidden><div class="ed-sh s" data-sh="s"></div><div class="ed-sh e" data-sh="e"></div></div></div>
+    <div class="ed-phd" id="edPh"></div>
+   </div></div>
+  </div>
+  <div class="ed-acts">
+   <div class="ed-grp"><b>Видео</b><span class="ed-info" id="edVInfo"></span><button class="btn" id="edSetS" type="button">[ Начало здесь</button><button class="btn" id="edSetE" type="button">Конец здесь ]</button></div>
+   <div class="ed-grp" id="edAGrp"><b>Звук</b><span class="ed-info" id="edAInfo"></span><button class="btn pri" id="edMute" type="button" disabled>Выключить звук на выделенном</button><button class="btn" id="edUnmute" type="button" hidden>Вернуть звук</button><label class="chk"><input type="checkbox" id="edAll"><span class="bx"><svg class="i"><use href="#i-ok"/></svg></span>Весь звук выключен</label></div>
+   <label class="chk"><input type="checkbox" id="edExact"><span class="bx"><svg class="i"><use href="#i-ok"/></svg></span>Точная обрезка по кадру (медленнее)</label>
+   <p class="ed-hint" id="edHint">Протяни по дорожке «Звук», чтобы выделить кусок, и нажми «Выключить звук». Красные участки будут без звука. Обычная обрезка быстрая, без потери качества: начало может сдвинуться к ближайшему ключевому кадру.</p>
+  </div>
+  <div class="ed-pg" id="edPg" hidden><i></i></div>
+ </div>
+ <div class="sf"><span class="sum" id="edSum"></span><button class="btn" id="edCancel" type="button">Отмена</button><button class="btn pri" id="edSave" type="button">Сохранить и заменить</button></div>
+</div></div>
+
 <div class="ov" id="cfOv" hidden><div class="sheet sm" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfP" tabindex="-1">
  <div class="sh"><h3 id="cfT"></h3></div>
  <div class="sb"><p id="cfP" style="margin:0;color:var(--mut)"></p></div>
  <div class="sf"><button class="btn" id="cfNo" type="button">Отмена</button><button class="btn dng" id="cfOk" type="button">Удалить</button></div>
-</div></div>
-
-<div class="ov" id="edOv" hidden><div class="sheet ed" role="dialog" aria-modal="true" aria-labelledby="edT" tabindex="-1">
- <div class="sh"><h3 id="edT">Редактор видео</h3><button class="btn ib" id="edX" aria-label="Закрыть"><svg class="i"><use href="#i-x"/></svg></button></div>
- <div class="ed-main">
-  <div class="ed-stage"><video id="edVideo" playsinline controls preload="metadata"></video></div>
-  <div class="ed-tl">
-   <div class="ed-ruler" id="edRuler"></div>
-   <div class="ed-row"><span class="ed-cap">Видео</span><div class="ed-track ed-video" id="edVTrack"><div class="ed-dim l" id="edDimL"></div><div class="ed-dim r" id="edDimR"></div><div class="ed-sel" id="edSel"></div><button class="ed-h" id="edH1" type="button" aria-label="Начало обрезки"></button><button class="ed-h" id="edH2" type="button" aria-label="Конец обрезки"></button><div class="ed-play" id="edPlay"></div></div></div>
-   <div class="ed-row"><span class="ed-cap">Звук</span><div class="ed-track ed-audio" id="edATrack"><div class="ed-wave"></div><div class="ed-mutes" id="edMutes"></div><div class="ed-asel" id="edASel" hidden></div><div class="ed-play" id="edPlay2"></div></div></div>
-   <div class="ed-tools"><p class="hint" id="edHint">Тяни белые ползунки, чтобы обрезать. Нажми и проведи по дорожке «Звук», чтобы выбрать участок, затем «Выключить звук».</p><button class="btn" id="edMuteSel" type="button" disabled>Выключить звук</button><button class="btn" id="edReset" type="button">Сбросить</button></div>
-  </div>
- </div>
- <div class="sf"><span class="sum" id="edSum"></span><button class="btn" id="edCancel" type="button">Отмена</button><button class="btn pri" id="edSave" type="button" disabled>Сохранить</button></div>
 </div></div>
 
 <div class="veil" id="veil" hidden><div>Отпусти, чтобы загрузить</div></div>
@@ -454,13 +511,36 @@ async function call(base,path,owner,body){
  if(!r.ok){const e=new Error(d.error||('Ошибка '+r.status));e.status=r.status;throw e}
  return d;
 }
-self.onmessage=e=>{
- const d=e.data||{};
- const bad=err=>post({type:'error',message:(err&&err.message)||'Не удалось обработать файл'});
- if(d.type==='probe')probe(d).catch(bad);
- else if(d.type==='edit')edit(d).catch(bad);
- else if(d.type==='start')run(d).catch(bad);
-};
+function checkConv(conv,ed,at){
+ if(!conv.isValid||!conv.utilizedTracks.some(t=>t.type==='video'))throw new Error(ed&&ed.exact?'Браузер не умеет перекодировать это видео — выключи «Точную обрезку»':'Этот кодек нельзя сохранить без перекодирования');
+ if(ed&&at&&!ed.noAudio&&ed.cuts&&ed.cuts.length&&!conv.utilizedTracks.some(t=>t.type==='audio'))throw new Error('Браузер не смог перекодировать звук этого видео, поэтому вырезать в нём куски звука нельзя. Можно убрать звук целиком.');
+}
+function makeMuter(mb,cuts,T0){
+ const R=0.012;let off=null;
+ return sample=>{
+  if(off===null)off=T0>0.05?(Math.abs(sample.timestamp-T0)<Math.abs(sample.timestamp)?0:T0):0;
+  const t0=sample.timestamp+off,t1=t0+sample.duration;
+  let hit=false;
+  for(const c of cuts){if(t1>c[0]-R&&t0<c[1]+R){hit=true;break}}
+  if(!hit)return sample;
+  const n=sample.numberOfFrames,ch=sample.numberOfChannels,sr=sample.sampleRate;
+  const out=new Float32Array(n*ch);
+  for(let k=0;k<ch;k++)sample.copyTo(out.subarray(k*n,(k+1)*n),{planeIndex:k,format:'f32-planar'});
+  for(let i=0;i<n;i++){
+   const t=t0+i/sr;let g=1;
+   for(const c of cuts){
+    if(t>=c[0]&&t<=c[1]){g=0;break}
+    if(t<c[0]&&t>c[0]-R)g=Math.min(g,(c[0]-t)/R);
+    else if(t>c[1]&&t<c[1]+R)g=Math.min(g,(t-c[1])/R);
+   }
+   if(g<1)for(let k=0;k<ch;k++)out[k*n+i]*=g;
+  }
+  const res=new mb.AudioSample({data:out,format:'f32-planar',numberOfChannels:ch,sampleRate:sr,timestamp:sample.timestamp});
+  sample.close();
+  return res;
+ };
+}
+self.onmessage=e=>{const d=e.data;if(d&&d.type==='start')run(d).catch(err=>post({type:'error',message:(err&&err.message)||'Не удалось обработать файл'}))};
 function makeSink(putPart){
  const head=new Uint8Array(PART),tail=new Uint8Array(PART),parts=[],waiters=[];
  let headEnd=0,tailFill=0,tailBytes=0,started=false,nextNo=2,inflight=0,failed=null;
@@ -516,12 +596,15 @@ async function run(job){
   const vt=await input.getPrimaryVideoTrack();
   const at=await input.getPrimaryAudioTrack();
   if(!vt)throw new Error('В файле нет видеодорожки');
-  if(!at){post({type:'done',already:true});return}
+  const ed=job.edit||null;
+  if(!at&&!ed){post({type:'done',already:true});return}
   const codec=vt.codec;
   const webm=codec==='vp8'||codec==='vp9'||codec==='av1';
   if(webm&&est>MAX_WEBM)throw new Error('WebM больше 400 МБ пока нельзя обработать в браузере');
   const format=webm?new mb.WebMOutputFormat():new mb.Mp4OutputFormat({fastStart:false});
-  const created=await call(base,'/api/upload/create',owner,{key,contentType:format.mimeType,size:est,name:job.name||''});
+  const frac=ed&&ed.dur>0&&ed.trim?Math.min(1,Math.max(.02,(ed.end-ed.start)/ed.dur)):1;
+  const estOut=Math.max(1,Math.round(est*frac));
+  const created=await call(base,'/api/upload/create',owner,{key,contentType:format.mimeType,size:estOut,name:job.name||''});
   uploadId=created.uploadId;
   let uploaded=0,parts=[],total=0;
   const putPart=async(n,bytes)=>{
@@ -534,7 +617,7 @@ async function run(job){
      const etag=r.headers.get('etag');
      if(!etag)throw new Error('Хранилище не подтвердило часть '+n);
      uploaded+=bytes.length;
-     post({type:'p',stage:'up',pct:Math.min(99,Math.round(uploaded/est*100))});
+     post({type:'p',stage:'up',pct:Math.min(99,Math.round(uploaded/estOut*100))});
      return etag;
     }catch(e){
      const st=e&&e.status;
@@ -544,12 +627,21 @@ async function run(job){
     }
    }
   };
-  const convOpts={input,audio:{discard:true},copy:{mode:'forced'},showWarnings:false};
+  let convOpts;
+  if(!ed){
+   convOpts={input,audio:{discard:true},copy:{mode:'forced'},showWarnings:false};
+  }else{
+   convOpts={input,showWarnings:false,copy:{mode:'preferred'}};
+   if(ed.trim)convOpts.trim={start:Math.max(0,ed.start),end:ed.end};
+   if(ed.noAudio||!at)convOpts.audio={discard:true};
+   else if(ed.cuts&&ed.cuts.length)convOpts.audio={process:makeMuter(mb,ed.cuts,ed.trim?ed.start:0)};
+   if(ed.exact)convOpts.video={keyFrameInterval:2,bitrate:mb.QUALITY_HIGH};
+  }
   if(webm){
    const target=new mb.BufferTarget();
    const output=new mb.Output({format,target});
    const conv=await mb.Conversion.init(Object.assign({output},convOpts));
-   if(!conv.isValid||!conv.utilizedTracks.some(t=>t.type==='video'))throw new Error('Этот кодек нельзя сохранить без перекодирования');
+   checkConv(conv,ed,at);
    conv.onProgress=p=>post({type:'p',stage:'work',pct:Math.round(p*100)});
    await conv.execute();
    const buf=new Uint8Array(target.buffer);
@@ -564,7 +656,7 @@ async function run(job){
    const stream=new WritableStream({write(ch){if(ch.type==='write')return sink.write(ch.data,ch.position)},close(){return sink.finish()}});
    const output=new mb.Output({format,target:new mb.StreamTarget(stream,{chunked:false})});
    const conv=await mb.Conversion.init(Object.assign({output},convOpts));
-   if(!conv.isValid||!conv.utilizedTracks.some(t=>t.type==='video'))throw new Error('Этот кодек нельзя сохранить без перекодирования');
+   checkConv(conv,ed,at);
    conv.onProgress=p=>post({type:'p',stage:'work',pct:Math.round(p*100)});
    await conv.execute();
    total=sink.total;
@@ -574,210 +666,6 @@ async function run(job){
   await call(base,'/api/upload/complete',owner,{key,uploadId,parts});
   uploadId=null;
   post({type:'done',size:total});
- }finally{
-  if(uploadId)call(base,'/api/upload/abort',owner,{key,uploadId}).catch(()=>{});
-  if(input)try{input.dispose()}catch(e){}
- }
-}
-
-async function openInput(mb,job){
- const source=job.blob?new mb.BlobSource(job.blob):new mb.UrlSource(job.url,{maxCacheSize:48*1024*1024,parallelism:4});
- return new mb.Input({source,formats:mb.ALL_FORMATS});
-}
-function normMutes(list,start,end){
- const a=(Array.isArray(list)?list:[]).map(r=>({
-  s:Math.max(start,Number(r&&r.s)||0),
-  e:Math.min(end,Number(r&&r.e)||0)
- })).filter(r=>r.e>r.s+0.03).sort((x,y)=>x.s-y.s);
- const out=[];
- for(const r of a){
-  const l=out[out.length-1];
-  if(l&&r.s<=l.e+0.01){if(r.e>l.e)l.e=r.e}
-  else out.push(r);
- }
- return out;
-}
-function makeMute(mb,offset,ranges){
- return sample=>{
-  const abs=sample.timestamp+offset, dur=sample.duration;
-  let lo=Infinity,hi=-Infinity;
-  for(const r of ranges){
-   const s=Math.max(r.s,abs),e=Math.min(r.e,abs+dur);
-   if(e>s+1e-6){if(s<lo)lo=s;if(e>hi)hi=e}
-  }
-  if(hi<=lo)return sample;
-  const ch=sample.numberOfChannels,rate=sample.sampleRate,n=sample.numberOfFrames;
-  const f0=Math.max(0,Math.min(n,Math.round((lo-abs)*rate)));
-  const f1=Math.max(0,Math.min(n,Math.round((hi-abs)*rate)));
-  if(f1<=f0)return sample;
-  const data=new Float32Array(ch*n);
-  if(f0>0||f1<n){
-   for(let c=0;c<ch;c++){
-    const plane=new Float32Array(data.buffer,c*n*4,n);
-    sample.copyTo(plane,{planeIndex:c,format:'f32-planar'});
-    plane.fill(0,f0,f1);
-   }
-  }
-  return new mb.AudioSample({data,format:'f32-planar',numberOfChannels:ch,sampleRate:rate,timestamp:sample.timestamp});
- };
-}
-async function probe(job){
- const mb=await lib();
- const input=await openInput(mb,job);
- try{
-  const vt=await input.getPrimaryVideoTrack();
-  if(!vt)throw new Error('В файле нет видеодорожки');
-  const at=await input.getPrimaryAudioTrack();
-  const duration=await input.computeDuration();
-  const codec=await vt.getCodec();
-  if(!codec)throw new Error('Неизвестный кодек видео');
-  const fmt=await input.getFormat();
-  const webmIn=fmt instanceof mb.WebMInputFormat||fmt instanceof mb.MatroskaInputFormat;
-  const webm=codec==='vp8'||codec==='vp9'||(codec==='av1'&&webmIn);
-  const keys=[];
-  try{
-   const sink=new mb.EncodedPacketSink(vt);
-   let p=await sink.getFirstKeyPacket(),guard=0;
-   while(p&&keys.length<20000&&guard++<40000){keys.push(p.timestamp);p=await sink.getNextKeyPacket(p)}
-  }catch(e){}
-  let kf=keys;
-  if(kf.length>8000){const out=[];for(let i=0;i<8000;i++)out.push(kf[Math.round(i*(kf.length-1)/7999)]);kf=out}
-  if(!kf.length)kf=[0];
-  post({
-   type:'probe',
-   duration:duration||0,
-   hasAudio:!!at,
-   keyframes:kf,
-   codec,
-   webm,
-   mime:webm?'video/webm':'video/mp4',
-   ext:webm?'webm':'mp4',
-   width:await vt.getDisplayWidth(),
-   height:await vt.getDisplayHeight()
-  });
- }finally{
-  try{input.dispose()}catch(e){}
- }
-}
-async function edit(job){
- const mb=await lib();
- const base=job.api,owner=job.owner,key=job.key;
- let input=null,uploadId=null;
- try{
-  post({type:'p',stage:'open',pct:0});
-  input=await openInput(mb,job);
-  const vt=await input.getPrimaryVideoTrack();
-  if(!vt)throw new Error('В файле нет видеодорожки');
-  const at=await input.getPrimaryAudioTrack();
-  const codec=await vt.getCodec();
-  if(!codec)throw new Error('Неизвестный кодек видео');
-  const fmt=await input.getFormat();
-  const webmIn=fmt instanceof mb.WebMInputFormat||fmt instanceof mb.MatroskaInputFormat;
-  const webm=codec==='vp8'||codec==='vp9'||(codec==='av1'&&webmIn);
-  if(!webm&&codec!=='avc'&&codec!=='hevc'&&codec!=='av1')throw new Error('Этот кодек нельзя сохранить без перекодирования');
-  const duration=await input.computeDuration();
-  const wantStart=Math.max(0,Math.min(Number(job.start)||0,Math.max(0,duration-0.3)));
-  const wantEnd=Math.max(wantStart+0.3,Math.min(Number(job.end)||duration,duration));
-  const sinkV=new mb.EncodedPacketSink(vt);
-  let first=await sinkV.getKeyPacket(wantStart,{verifyKeyPackets:true})??await sinkV.getFirstKeyPacket({verifyKeyPackets:true});
-  if(!first)throw new Error('В видео нет кадров');
-  const startTs=first.timestamp;
-  const endTs=Math.max(startTs+0.2,wantEnd);
-  const mutes=normMutes(job.mutes,startTs,endTs);
-  const silentAll=!!mutes.length&&mutes.some(r=>r.s<=startTs+0.02&&r.e>=endTs-0.02);
-  const format=webm?new mb.WebMOutputFormat():new mb.Mp4OutputFormat({fastStart:false});
-  const ct=webm?'video/webm':'video/mp4';
-  const est=Math.max(1,Math.min(Number(job.size)||1,5*1024**3));
-  const created=await call(base,'/api/upload/create',owner,{key,contentType:ct,size:est,name:job.name||''});
-  uploadId=created.uploadId;
-  let uploaded=0;
-  const putPart=async(n,bytes)=>{
-   for(let tries=0;;tries++){
-    try{
-     const s=await call(base,'/api/upload/sign',owner,{key,uploadId,n});
-     if(!s||!s.url)throw Object.assign(new Error('Сервер не выдал ссылку на часть '+n),{retry:true});
-     const r=await fetch(s.url,{method:'PUT',body:bytes});
-     if(!r.ok)throw Object.assign(new Error('Часть '+n+' не загрузилась ('+r.status+')'),{status:r.status});
-     const etag=r.headers.get('etag');
-     if(!etag)throw new Error('Хранилище не подтвердило часть '+n);
-     uploaded+=bytes.length;
-     post({type:'p',stage:'up',pct:Math.min(99,Math.round(uploaded/est*100))});
-     return etag;
-    }catch(e){
-     const st=e&&e.status;
-     const retryable=e?.retry===true||!st||st===408||st===429||st>=500;
-     if(!retryable||tries>=5)throw e;
-     await new Promise(r=>setTimeout(r,600*(tries+1)));
-    }
-   }
-  };
-  const sink=makeSink(putPart);
-  const stream=new WritableStream({write(ch){if(ch.type==='write')return sink.write(ch.data,ch.position)},close(){return sink.finish()}});
-  const output=new mb.Output({format,target:new mb.StreamTarget(stream,{chunked:false})});
-  const vSrc=new mb.EncodedVideoPacketSource(codec);
-  const dc=await vt.getDecoderConfig();
-  output.addVideoTrack(vSrc,{rotation:await vt.getRotation(),flip:await vt.getFlip(),decoderConfig:dc??undefined});
-  let conv=null;
-  if(at&&!silentAll){
-   const audioOpts=mutes.length
-    ?{forceTranscode:true,codec:webm?'opus':'aac',bitrate:webm?96000:128000,process:makeMute(mb,startTs,mutes)}
-    :{};
-   conv=await mb.Conversion.init({
-    input,output,composable:true,tracks:'primary',
-    video:{discard:true},audio:audioOpts,
-    trim:{start:startTs,end:endTs},
-    copy:{shiftTolerance:0.25},
-    showWarnings:false
-   });
-   if(!conv.utilizedTracks.some(t=>t.type==='audio')){
-    conv=await mb.Conversion.init({
-     input,output,composable:true,tracks:'primary',
-     video:{discard:true},
-     audio:{forceTranscode:true,codec:webm?'opus':'aac',bitrate:webm?96000:128000},
-     trim:{start:startTs,end:endTs},
-     copy:false,
-     showWarnings:false
-    });
-    if(!conv.utilizedTracks.some(t=>t.type==='audio'))throw new Error('Не удалось перекодировать звук в этом браузере');
-   }
-  }
-  await output.start();
-  const total=Math.max(0.2,endTs-startTs);
-  let vp=0,ap=0,last=0;
-  const prog=()=>{
-   const now=Date.now(),pct=Math.round(Math.max(vp,ap)*100);
-   if(now-last<200&&pct<99)return;
-   last=now;post({type:'p',stage:'work',pct:Math.min(99,pct)});
-  };
-  if(conv)conv.onProgress=p=>{ap=p;prog()};
-  const copyVideo=async()=>{
-   const meta=dc?{decoderConfig:dc}:undefined;
-   let firstAdd=true;
-   for await(const p of sinkV.packets(first,undefined,{verifyKeyPackets:true})){
-    if(p.timestamp>=endTs){
-     let cur=p,found=false;
-     for(let i=0;i<6;i++){
-      const nx=await sinkV.getNextPacket(cur,{metadataOnly:true});
-      if(!nx)break;
-      if(nx.timestamp<endTs){found=true;break}
-      cur=nx;
-     }
-     if(!found)break;
-    }
-    if(p.timestamp<first.timestamp)continue;
-    await vSrc.add(p.clone({timestamp:p.timestamp-startTs}),firstAdd?meta:undefined);
-    firstAdd=false;
-    vp=Math.min(1,(p.timestamp-startTs)/total);
-    prog();
-   }
-   vSrc.close();
-  };
-  await Promise.all([copyVideo(),conv?conv.execute():null]);
-  await output.finalize();
-  const parts=sink.parts.slice().sort((a,b)=>a.partNumber-b.partNumber);
-  await call(base,'/api/upload/complete',owner,{key,uploadId,parts});
-  uploadId=null;
-  post({type:'done',size:sink.total,silent:!at||silentAll,start:startTs,end:endTs});
  }finally{
   if(uploadId)call(base,'/api/upload/abort',owner,{key,uploadId}).catch(()=>{});
   if(input)try{input.dispose()}catch(e){}
@@ -1116,8 +1004,7 @@ async function showFile(ref){
  else if(x.type==='audio')st.innerHTML=`<audio src="${safe(src)}" controls></audio>`;
  else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${safe(mediaUrl(key,1))}" download>${ic('dl')}Скачать файл</a></div>`;
  if(x.type==='video')initPlayer($('#vp'),key);
- setupMuteBox(x,key);
- setupEditBox(x,key);
+ setupMuteBox(x,key);setupEditBox(x,key);
  const disp=niceName(x.label)||x.label;
  $('#fName').textContent=disp;
  $('#fName').title=x.label;
@@ -1149,24 +1036,21 @@ function stripWorker(){
  w.onmessage=e=>{
   const d=e.data||{},j=stripP;if(!j)return;
   if(d.type==='p'){if(j.onp)j.onp(d.stage,d.pct|0)}
-  else if(d.type==='probe'||d.type==='done'){stripP=null;j.ok(d)}
+  else if(d.type==='done'){stripP=null;j.ok(d)}
   else if(d.type==='error'){stripP=null;j.err(new Error(d.message||'Ошибка обработки'))}
  };
  w.onerror=e=>{const j=stripP;if(!j)return;stripP=null;j.err(new Error(e.message||'Ошибка обработки видео'))};
  stripW=w;return w;
 }
-function wRun(msg,onp){
+function stripRun(job,onp){
  return new Promise((ok,err)=>{
   if(stripP)return err(new Error('Уже идёт обработка, подожди немного'));
   stripP={ok,err,onp};
-  try{stripWorker().postMessage(Object.assign({api:API,owner},msg))}catch(e){stripP=null;err(e)}
+  try{stripWorker().postMessage(Object.assign({type:'start',api:API,owner},job))}catch(e){stripP=null;err(e)}
  });
 }
-function stripRun(job,onp){
- return wRun(Object.assign({type:'start'},job),onp);
-}
 function markStripped(x,key){
- bumpVer(key);
+ bumpVer(key);fileCache.delete(key);
  if(albumCache&&albumCache.folder===folderOf(key)){const it=albumCache.items.find(i=>i.key===key);if(it){it.muted=true;it.silent=true;if(x.size)it.size=x.size}}
  const wrap=$('#vp'),v=wrap&&wrap.querySelector('video');
  if(v){try{v.pause()}catch(e){};v.src=mediaUrl(key,false,'auto',true);v.load();if(wrap._setLock)wrap._setLock(true)}
@@ -1205,288 +1089,397 @@ async function stripAudio(x,key,btn){
  }
 }
 
-function setupEditBox(x,key){
- const box=$('#editBox'),btn=$('#editGo');
- if(x.type!=='video'||!isAlbumOwner(folderOf(key))){box.hidden=true;return}
- box.hidden=false;btn.disabled=false;
- btn.onclick=()=>openEditor(x,key);
-}
 
-/* ===== Редактор видео ===== */
-const ED={open:false,token:0,x:null,key:null,file:null,objUrl:null,info:null,duration:0,kf:[],start:0,end:0,mutes:[],sel:null,ready:false,busy:false,saving:false};
-const edV=$('#edVideo');
-const edFmt=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-const edHint=t=>{const e=$('#edHint');if(e)e.textContent=t};
-function edTrackT(ev,el){const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width)))*(ED.duration||0)}
-function edSnap(t){
- const k=ED.kf;if(!k.length)return t;
- let lo=0,hi=k.length-1;
- while(lo<hi){const mid=(lo+hi)>>1;if(k[mid]<t)lo=mid+1;else hi=mid}
- const a=k[Math.max(0,lo-1)],b=k[lo];
- return Math.abs(a-t)<=Math.abs(b-t)?a:b;
-}
-function edNorm(){
- const a=ED.mutes.map(r=>({s:Math.max(0,Math.min(r.s,ED.duration)),e:Math.max(0,Math.min(r.e,ED.duration))})).filter(r=>r.e-r.s>0.08).sort((x,y)=>x.s-y.s);
- const out=[];
- for(const r of a){const l=out[out.length-1];if(l&&r.s<=l.e+0.02){if(r.e>l.e)l.e=r.e}else out.push(r)}
- ED.mutes=out;
-}
-function edChanged(){return !!ED.ready&&(ED.start>0.02||ED.end<ED.duration-0.02||ED.mutes.length>0)}
-function edSync(){
- const dis=!!ED.busy;
- $('#edSave').disabled=dis||!edChanged();
- $('#edMuteSel').disabled=dis||!ED.sel;
- $('#edReset').disabled=dis;
- const closeDis=!!ED.saving;
- $('#edCancel').disabled=closeDis;
- $('#edX').disabled=closeDis;
- $('#edH1').disabled=dis;
- $('#edH2').disabled=dis;
-}
-function edRender(){
- if(!ED.duration)return;
- const d=ED.duration,pct=t=>Math.max(0,Math.min(100,t/d*100));
- const rulerKey=d+'|'+ED.kf.length+'|'+(ED.kf[0]||0)+'|'+(ED.kf[ED.kf.length-1]||0);
- if(ED.rulerKey!==rulerKey){
-  ED.rulerKey=rulerKey;
-  const ruler=$('#edRuler');
-  let h='';
-  for(let i=0;i<=5;i++){
-   const t=d*i/5,st=i===0?'left:0':i===5?'right:0':'left:'+(i*20)+'%';
-   h+='<span style="'+st+'">'+edFmt(t)+'</span>';
-  }
-  const step=Math.max(1,Math.ceil(ED.kf.length/160));
-  for(let i=0;i<ED.kf.length;i+=step){
-   const k=ED.kf[i];
-   if(k>0.01&&k<d-0.01)h+='<i style="left:'+(k/d*100)+'%"></i>';
-  }
-  ruler.innerHTML=h;
+/* ===================== Редактор видео ===================== */
+let mbMain=null;
+async function mbLib(){
+ if(mbMain)return mbMain;
+ for(const u of ['https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5']){
+  try{mbMain=await import(u);return mbMain}catch(e){}
  }
- $('#edH1').style.left=pct(ED.start)+'%';
- $('#edH2').style.left=pct(ED.end)+'%';
- $('#edDimL').style.width=pct(ED.start)+'%';
- $('#edDimR').style.width=(100-pct(ED.end))+'%';
- $('#edSel').style.left=pct(ED.start)+'%';
- $('#edSel').style.width=Math.max(0,pct(ED.end)-pct(ED.start))+'%';
- const muteSig=ED.mutes.map(r=>r.s+'-'+r.e).join('|');
- if(ED.muteSig!==muteSig){
-  ED.muteSig=muteSig;
-  $('#edMutes').innerHTML=ED.mutes.map((r,i)=>'<button type="button" class="ed-mute" data-i="'+i+'" style="left:'+pct(r.s)+'%;width:'+Math.max(0.5,pct(r.e)-pct(r.s))+'%" title="Вернуть звук на этом участке"></button>').join('');
- }
- const asel=$('#edASel');
- if(ED.sel){asel.hidden=false;asel.style.left=pct(ED.sel[0])+'%';asel.style.width=Math.max(0,pct(ED.sel[1])-pct(ED.sel[0]))+'%'}
- else asel.hidden=true;
- const parts=[];
- if(ED.start>0.02)parts.push('начало '+edFmt(ED.start));
- if(ED.end<d-0.02)parts.push('конец '+edFmt(ED.end));
- if(ED.mutes.length)parts.push('без звука '+ED.mutes.map(r=>edFmt(r.s)+'–'+edFmt(r.e)).join(', '));
- $('#edSum').textContent=parts.length?'Итог: '+parts.join(' · '):'Без изменений';
- edSync();
- edTick();
+ throw new Error('Не удалось загрузить модуль обработки видео (проверь интернет)');
 }
-function edTick(){
- if(!ED.open)return;
- const d=ED.duration||0,v=edV;
- const t=d?Math.max(0,Math.min(d,v.currentTime||0)):0,p=d?t/d*100:0;
- const a=$('#edPlay'),b=$('#edPlay2');
- if(a)a.style.left=p+'%';if(b)b.style.left=p+'%';
- if(!d)return;
- const muted=ED.mutes.some(r=>t>=r.s&&t<r.e);
- if(v.muted!==muted)v.muted=muted;
- if(!v.paused&&ED.end&&t>=ED.end-0.01){v.pause();try{v.currentTime=ED.start}catch(e){}return}
- if(!v.paused&&t<ED.start-0.05){try{v.currentTime=ED.start}catch(e){}}
+const ED={x:null,key:null,dur:0,start:0,end:0,cuts:[],sel:null,noAudio:false,hasAudio:true,exact:false,zoom:1,saving:false,tok:0,raf:0,local:null,url:'',objUrl:'',peaks:null,dirty:false,vq:null};
+const fmtT=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const fmtS=t=>{t=Math.max(0,t||0);return t<60?t.toFixed(1)+' с':Math.floor(t/60)+' мин '+Math.round(t%60)+' с'};
+const edV=()=>$('#edV');
+const MINLEN=0.2;
+function edNormCuts(){
+ const a=ED.cuts.map(c=>[Math.max(0,c[0]),Math.min(ED.dur,c[1])]).filter(c=>c[1]-c[0]>0.02).sort((p,q)=>p[0]-q[0]);
+ const out=[];for(const c of a){const l=out[out.length-1];if(l&&c[0]<=l[1]+0.001)l[1]=Math.max(l[1],c[1]);else out.push([c[0],c[1]])}
+ return out;
 }
-function edSetBusy(b){
- ED.busy=!!b;
- edSync();
-}
-function edClose(){
- if(ED.saving)return;
- ED.open=false;ED.token++;ED.busy=false;
- try{edV.pause()}catch(e){}
- try{edV.removeAttribute('src');edV.load()}catch(e){}
- if(ED.objUrl){try{URL.revokeObjectURL(ED.objUrl)}catch(e){}ED.objUrl=null}
- closeOv($('#edOv'));
+function setupEditBox(x,key){
+ const box=$('#editBox');
+ if(x.type!=='video'||!isAlbumOwner(folderOf(key))){box.hidden=true;return}
+ box.hidden=false;
+ $('#editGo').onclick=()=>openEditor(x,key);
 }
 async function openEditor(x,key){
- if(ED.busy)return;
- const my=++ED.token;
- const local=fileCache.get(key)||null;
- Object.assign(ED,{open:true,x,key,file:local,info:null,duration:0,kf:[],start:0,end:0,mutes:[],sel:null,ready:false,busy:false,saving:false,rulerKey:null,muteSig:null});
- if(ED.objUrl){try{URL.revokeObjectURL(ED.objUrl)}catch(e){}ED.objUrl=null}
- const pv=$('#vp')&&$('#vp').querySelector('video');if(pv)try{pv.pause()}catch(e){}
- const src=local?URL.createObjectURL(local):mediaUrl(key,false,'auto',true);
- if(local)ED.objUrl=src;
- edV.pause();
- edV.src=src;
- try{edV.load()}catch(e){}
- $('#edATrack').classList.remove('noaud');
- edRender();
- edHint('Читаю видео…');
- edSetBusy(true);
- openOv($('#edOv'),edClose,'#edX');
- try{
-  const info=await wRun({type:'probe',blob:local,url:local?null:API+'/m/'+key.split('/').map(enc).join('/')+'?cb='+Date.now()});
-  if(!ED.open||ED.token!==my)return;
-  ED.info=info;
-  ED.duration=info.duration||edV.duration||0;
-  ED.kf=(info.keyframes||[]).filter(t=>t>=0&&t<=ED.duration+0.001);
-  if(!ED.kf.length)ED.kf=[0];
-  ED.start=0;ED.end=ED.duration;
-  ED.ready=ED.duration>0.2;
-  if(!info.hasAudio)$('#edATrack').classList.add('noaud');
-  edSetBusy(false);
-  edRender();
-  edHint(!ED.ready?'Не удалось определить длительность видео':info.hasAudio?'Тяни белые ползунки, чтобы обрезать. Начало ставится по ключевым кадрам (риски на линейке). Нажми и проведи по дорожке «Звук», чтобы выбрать участок.':'В этом видео нет звуковой дорожки — можно только обрезать.');
- }catch(e){
-  if(!ED.open||ED.token!==my)return;
-  edSetBusy(false);
-  edHint('Не удалось прочитать видео: '+((e&&e.message)||'ошибка'));
+ const o=$('#edOv');
+ const pv=document.querySelector('#vp video');if(pv){try{pv.pause()}catch(e){}}
+ Object.assign(ED,{x,key,dur:0,start:0,end:0,cuts:[],sel:null,noAudio:false,hasAudio:!x.silent,exact:false,zoom:1,saving:false,peaks:null,dirty:false,tok:ED.tok+1});
+ ED.local=fileCache.get(key)||null;
+ if(ED.objUrl){try{URL.revokeObjectURL(ED.objUrl)}catch(e){}ED.objUrl=''}
+ ED.url=API+'/m/'+key.split('/').map(enc).join('/')+'?cb='+Date.now();
+ const v=edV();
+ v.muted=false;v.volume=1;
+ if(ED.local){ED.objUrl=URL.createObjectURL(ED.local);v.src=ED.objUrl}else v.src=mediaUrl(key,false,'auto',true);
+ $('#edLoad').classList.remove('off');
+ $('#edZoom').value='1';$('#edAll').checked=false;$('#edExact').checked=false;
+ $('#edPg').hidden=true;$('#edSum').textContent='';
+ $('#edBody').classList.remove('ed-lock');
+ $('#edSave').disabled=false;$('#edCancel').disabled=false;$('#edX').disabled=false;
+ $('#edSave').textContent='Сохранить и заменить';
+ edLayout();edRender();
+ const tok=ED.tok;
+ v.onloadedmetadata=()=>{
+  if(tok!==ED.tok)return;
+  ED.dur=isFinite(v.duration)?v.duration:0;ED.start=0;ED.end=ED.dur;
+  $('#edDur').textContent=fmtT(ED.dur);
+  $('#edLoad').classList.add('off');
+  edLayout();edRender();edLoadWave(tok);
+ };
+ v.oncanplay=()=>$('#edLoad').classList.add('off');
+ v.onwaiting=()=>{if(!v.paused)$('#edLoad').classList.remove('off')};
+ v.onplaying=()=>$('#edLoad').classList.add('off');
+ v.onerror=()=>{$('#edLoad').classList.add('off');status('Не удалось открыть видео в редакторе',1)};
+ v.onplay=()=>{edPlayIcon();edStartRaf()};v.onpause=()=>{edPlayIcon();edStopRaf();edPos()};v.onseeked=()=>edPos();
+ v.load();
+ edPlayIcon();
+ openOv(o,()=>edClose(),'#edPlay');
+}
+async function edClose(force){
+ if(ED.saving)return;
+ if(!force&&ED.dirty){
+  const ok=await askConfirm('Закрыть без сохранения?','Изменения в редакторе пропадут, видео в альбоме останется как есть.','Закрыть');
+  if(!ok)return;
+ }
+ ED.tok++;edStopRaf();
+ const v=edV();try{v.pause();v.removeAttribute('src');v.load()}catch(e){}
+ if(ED.objUrl){try{URL.revokeObjectURL(ED.objUrl)}catch(e){}ED.objUrl=''}
+ closeOv($('#edOv'));
+}
+function edPlayIcon(){
+ const v=edV(),p=!v.paused&&!v.ended;
+ $('#edPlay').innerHTML=ic(p?'pause':'play');
+ $('#edPlay').setAttribute('aria-label',p?'Пауза':'Играть');
+}
+function edTogglePlay(){
+ const v=edV();if(!ED.dur)return;
+ if(v.paused){
+  if(v.currentTime<ED.start-0.02||v.currentTime>=ED.end-0.05)v.currentTime=ED.start;
+  edApplyMute(v.currentTime);
+  v.play().catch(()=>{});
+ }else v.pause();
+}
+function edApplyMute(t){
+ const v=edV();
+ const m=ED.noAudio||ED.cuts.some(c=>t>=c[0]&&t<c[1]);
+ if(v.muted!==m)v.muted=m;
+}
+function edStartRaf(){edStopRaf();const f=()=>{ED.raf=requestAnimationFrame(f);edTick()};ED.raf=requestAnimationFrame(f)}
+function edStopRaf(){if(ED.raf){cancelAnimationFrame(ED.raf);ED.raf=0}}
+function edTick(){
+ const v=edV(),t=v.currentTime;
+ if(!v.paused){
+  if(t>=ED.end-0.03){v.pause();v.currentTime=ED.end}
+  else edApplyMute(t);
+ }
+ edPos(true);
+}
+function edPos(follow){
+ const v=edV(),t=v.currentTime||0;
+ $('#edCur').textContent=fmtT(t);
+ const p=ED.dur?t/ED.dur*100:0;
+ $('#edPh').style.left=p+'%';
+ if(follow){
+  const tl=$('#edTl'),inn=$('#edIn'),x=p/100*inn.clientWidth;
+  if(x<tl.scrollLeft+10||x>tl.scrollLeft+tl.clientWidth-30)tl.scrollLeft=Math.max(0,x-tl.clientWidth*0.3);
  }
 }
-function edProgress(stage,pct){
- if(stage==='open')edHint('Читаю видео…');
- else if(stage==='work')edHint('Обрабатываю видео: '+pct+'%');
- else edHint('Загружаю видео: '+pct+'%');
+function edTimeAt(ev){
+ const r=$('#edIn').getBoundingClientRect();
+ return Math.min(ED.dur,Math.max(0,(ev.clientX-r.left)/r.width*ED.dur));
 }
-async function edSave(){
- if(!ED.ready||ED.busy||ED.saving||!edChanged())return;
- const x=ED.x,key=ED.key,info=ED.info,folder=folderOf(key);
- const base=(String(x.label||'video').replace(/\.[^.]+$/,'')||'video').slice(0,50);
- const label=base+'.'+info.ext;
- const newKey=folder+'/'+KIND_CH.video+rnd(7)+'-'+slug(label,info.mime);
- const det=[];
- if(ED.start>0.02)det.push('начало '+edFmt(ED.start));
- if(ED.end<ED.duration-0.02)det.push('конец '+edFmt(ED.end));
- if(ED.mutes.length)det.push('без звука '+ED.mutes.map(r=>edFmt(r.s)+'–'+edFmt(r.e)).join(', '));
- const ok=await askConfirm('Сохранить видео?',
-  'Видео заменится в альбоме, старый файл будет удалён. '+det.join('; ')+'. Видео не перекодируется — качество не меняется.',
-  'Сохранить');
- if(!ok||!ED.open)return;
- ED.busy=true;ED.saving=true;edSync();edHint('Готовлю видео…');
- try{
-  const res=await wRun({
-   type:'edit',key:newKey,
-   blob:ED.file,
-   url:ED.file?null:API+'/m/'+key.split('/').map(enc).join('/')+'?cb='+Date.now(),
-   name:label,
-   size:(ED.file&&ED.file.size)||x.size||1,
-   start:ED.start,end:ED.end,mutes:ED.mutes
-  },edProgress);
-  let delErr=null;
-  try{await api('/api/file/delete',{method:'POST',body:{key}})}catch(e){delErr=e}
-  if(res&&res.silent)await api('/api/file/mute',{method:'POST',body:{key:newKey,muted:true,real:true}}).catch(()=>{});
-  const item={key:newKey,label,type:'video',size:(res&&res.size)||0,muted:!!(res&&res.silent),silent:!!(res&&res.silent),thumb:false};
-  if(albumCache&&albumCache.folder===folder){
-   const i=albumCache.items.findIndex(it=>it.key===key);
-   if(i>=0)albumCache.items[i]=item;else albumCache.items.push(item);
-  }
-  bumpVer(newKey);
-  touchAlbumEntry(folder,parseFolder(folder).title);
-  ED.busy=false;ED.saving=false;
-  edClose();
-  toast('Видео сохранено');
-  if(delErr)status('Новый файл сохранён, но старый удалить не удалось: '+((delErr&&delErr.message)||'ошибка'),1);
-  go(fileHref(newKey));
- }catch(e){
-  console.error(e);
-  ED.busy=false;ED.saving=false;edSetBusy(false);
-  edHint('Не удалось сохранить: '+((e&&e.message)||'ошибка'));
-  status('Не удалось сохранить видео: '+((e&&e.message)||'ошибка'),1);
+function edSeek(t){
+ const v=edV();v.currentTime=Math.min(ED.dur,Math.max(0,t));
+ edApplyMute(v.currentTime);edPos();
+}
+function edLayout(){
+ const z=ED.zoom;$('#edIn').style.width=(z*100)+'%';
+ edRuler();
+}
+function edRuler(){
+ const r=$('#edRuler');if(!ED.dur){r.innerHTML='';return}
+ const w=$('#edIn').clientWidth||600,pps=w/ED.dur;
+ const steps=[.1,.2,.5,1,2,5,10,15,30,60,120,300,600,1800];
+ let st=steps.find(s=>s*pps>=80)||1800;
+ let h='';const n=Math.floor(ED.dur/st);
+ for(let i=0;i<=n&&i<500;i++){
+  const t=i*st;h+=`<span class="ed-tk" style="left:${t/ED.dur*100}%">${st<1?fmtT(t):(Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'))}</span>`;
  }
+ r.innerHTML=h;
 }
-function edBindHandle(el,which){
- el.addEventListener('pointerdown',e=>{
-  if(ED.busy||!ED.ready)return;
-  e.preventDefault();e.stopPropagation();
-  const track=$('#edVTrack');
-  let moved=false;
-  const move=ev=>{
-   moved=true;
-   const t=edTrackT(ev,track);
-   if(which===1){
-    ED.start=Math.max(0,Math.min(edSnap(Math.min(t,ED.end-0.15)),ED.end-0.15));
-   }else{
-    ED.end=Math.max(ED.start+0.15,Math.min(ED.duration,t));
-   }
-   edRender();
+function edRender(){
+ const d=ED.dur||1,ps=ED.start/d*100,pe=ED.end/d*100;
+ $('#edDimL').style.cssText=`left:0;width:${ps}%`;
+ $('#edDimR').style.cssText=`left:${pe}%;right:0`;
+ $('#edKeep').style.cssText=`left:${ps}%;width:${Math.max(0,pe-ps)}%`;
+ $('#edHs').style.left=ps+'%';
+ $('#edHe').style.cssText=`left:${pe}%;transform:translateX(-100%)`;
+ const trimmed=ED.start>0.03||ED.end<ED.dur-0.03;
+ $('#edVInfo').textContent=ED.dur?(trimmed?fmtT(ED.start)+' — '+fmtT(ED.end)+' (останется '+fmtS(ED.end-ED.start)+')':'Всё видео, '+fmtS(ED.dur)):'Загрузка…';
+ // звук
+ const hasA=ED.hasAudio;
+ $('#edAGrp').hidden=false;
+ $('#edAT').classList.toggle('off',ED.noAudio);
+ const msg=$('#edAMsg');
+ if(!hasA){msg.hidden=false;msg.textContent='В этом видео нет звука'}
+ else if(ED.noAudio){msg.hidden=false;msg.textContent='Весь звук будет убран'}
+ else if(ED.waveMsg){msg.hidden=!ED.waveMsg||!!ED.peaks;msg.textContent=ED.waveMsg}
+ else msg.hidden=true;
+ let h='';
+ ED.cuts.forEach((c,i)=>{
+  const sel=ED.sel&&ED.sel.idx===i;
+  h+=`<div class="ed-seg${sel?' sel':''}" data-i="${i}" style="left:${c[0]/d*100}%;width:${(c[1]-c[0])/d*100}%">${ic('mute')}${sel?'<div class="ed-sh s" data-sh="s"></div><div class="ed-sh e" data-sh="e"></div>':''}</div>`;
+ });
+ $('#edSegs').innerHTML=h;
+ const sl=$('#edSel');
+ if(ED.sel&&ED.sel.idx===-1){sl.hidden=false;sl.style.cssText=`left:${ED.sel.a/d*100}%;width:${(ED.sel.b-ED.sel.a)/d*100}%`}
+ else sl.hidden=true;
+ const cuts=edNormCuts(),tot=cuts.reduce((a,c)=>a+c[1]-c[0],0);
+ $('#edAInfo').textContent=!hasA?'':ED.noAudio?'Звук выключен целиком':cuts.length?'Без звука: '+plural(cuts.length,['кусок','куска','кусков'])+', '+fmtS(tot):(ED.sel&&ED.sel.idx===-1?'Выделено '+fmtT(ED.sel.a)+' — '+fmtT(ED.sel.b):'Выдели кусок протягиванием по дорожке');
+ const canMute=hasA&&!ED.noAudio&&ED.sel&&ED.sel.idx===-1&&ED.sel.b-ED.sel.a>=0.05;
+ $('#edMute').disabled=!canMute;$('#edMute').hidden=!!(ED.sel&&ED.sel.idx>=0);
+ $('#edUnmute').hidden=!(ED.sel&&ED.sel.idx>=0);
+ $('#edAll').disabled=!hasA;$('#edAll').closest('.chk').style.opacity=hasA?'':'.4';
+ $('#edUnmute').disabled=!hasA;
+ const changed=trimmed||cuts.length||(ED.noAudio&&hasA);
+ $('#edSave').disabled=!ED.dur||ED.saving||!changed;
+ $('#edSum').textContent=ED.saving?$('#edSum').textContent:(changed?'Есть изменения':'');
+ edPos();
+}
+/* ---- перетаскивание ---- */
+function edDrag(el,onDown){
+ el.addEventListener('pointerdown',ev=>{
+  if(ED.saving||!ED.dur||(ev.button!==undefined&&ev.button!==0))return;
+  const mv=onDown(ev);if(!mv)return;
+  ev.preventDefault();
+  try{el.setPointerCapture(ev.pointerId)}catch(e){}
+  const move=e=>mv.move&&mv.move(e),up=e=>{
+   el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+   try{el.releasePointerCapture(ev.pointerId)}catch(_){}
+   mv.up&&mv.up(e);
   };
-  const up=()=>{
-   window.removeEventListener('pointermove',move);
-   window.removeEventListener('pointerup',up);
-   window.removeEventListener('pointercancel',up);
-   if(moved){try{edV.currentTime=which===1?ED.start:Math.max(ED.start,ED.end-0.05)}catch(err){}}
-   edRender();
-  };
-  window.addEventListener('pointermove',move);
-  window.addEventListener('pointerup',up);
-  window.addEventListener('pointercancel',up);
+  el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
  });
 }
-edBindHandle($('#edH1'),1);
-edBindHandle($('#edH2'),2);
-$('#edVTrack').addEventListener('pointerdown',e=>{
- if(ED.busy||!ED.ready||e.target.closest('.ed-h'))return;
- const t=edTrackT(e,$('#edVTrack'));
- try{edV.currentTime=t}catch(err){}
- edTick();
-});
-$('#edATrack').addEventListener('pointerdown',e=>{
- if(ED.busy||!ED.ready||!ED.info||!ED.info.hasAudio)return;
- if(e.target.closest('.ed-mute'))return;
- e.preventDefault();
- const track=$('#edATrack');
- const t0=edTrackT(e,track);
- let t=t0;
- const asel=$('#edASel'),d=ED.duration||1;
- const show=(a,b)=>{asel.hidden=false;asel.style.left=(Math.min(a,b)/d*100)+'%';asel.style.width=(Math.abs(b-a)/d*100)+'%'};
- show(t0,t0);
- const move=ev=>{t=edTrackT(ev,track);show(t0,t)};
- const up=()=>{
-  window.removeEventListener('pointermove',move);
-  window.removeEventListener('pointerup',up);
-  window.removeEventListener('pointercancel',up);
-  const a=Math.min(t0,t),b=Math.max(t0,t);
-  if(b-a>0.15){
-   ED.sel=[a,b];edRender();
-   edHint('Нажми «Выключить звук», чтобы убрать звук на этом участке.');
-  }else{
-   ED.sel=null;edRender();
-   try{edV.currentTime=a}catch(err){}
-   edTick();
+function edInit(){
+ const v=edV();
+ // линейка и дорожка видео: перемотка + ручки обрезки
+ const scrub=el=>edDrag(el,ev=>{
+  const h=ev.target.closest('[data-h]');
+  if(h&&el===$('#edVT')){
+   const which=h.dataset.h;
+   v.pause();
+   return{move:e=>{
+    const t=edTimeAt(e);
+    if(which==='s')ED.start=Math.min(Math.max(0,t),ED.end-MINLEN);else ED.end=Math.max(Math.min(ED.dur,t),ED.start+MINLEN);
+    ED.dirty=true;edSeek(which==='s'?ED.start:Math.max(ED.start,ED.end-0.05));edRender();
+   }};
   }
+  edSeek(edTimeAt(ev));
+  return{move:e=>edSeek(edTimeAt(e))};
+ });
+ scrub($('#edRuler'));scrub($('#edVT'));
+ // дорожка звука
+ const at=$('#edAT');
+ edDrag(at,ev=>{
+  if(!ED.hasAudio||ED.noAudio){edSeek(edTimeAt(ev));return{move:e=>edSeek(edTimeAt(e))}}
+  const sh=ev.target.closest('[data-sh]');
+  if(sh&&ED.sel){
+   const which=sh.dataset.sh;
+   return{move:e=>{
+    const t=edTimeAt(e),S=ED.sel;
+    let a=S.a,b=S.b;
+    if(which==='s')a=Math.min(t,b-0.05);else b=Math.max(t,a+0.05);
+    S.a=Math.max(0,a);S.b=Math.min(ED.dur,b);
+    if(S.idx>=0){ED.cuts[S.idx]=[S.a,S.b]}
+    ED.dirty=true;edRender();
+   },up:()=>{if(ED.sel&&ED.sel.idx>=0){const c=edNormCuts();ED.cuts=c;ED.sel=null;edRender()}}};
+  }
+  const seg=ev.target.closest('.ed-seg');
+  if(seg){
+   const i=+seg.dataset.i,c=ED.cuts[i];
+   ED.sel={a:c[0],b:c[1],idx:i};edSeek(edTimeAt(ev));edRender();
+   return{};
+  }
+  const t0=edTimeAt(ev);let moved=false;
+  return{move:e=>{
+   const t=edTimeAt(e);
+   if(!moved&&Math.abs(t-t0)<ED.dur/Math.max(1,$('#edIn').clientWidth)*5)return;
+   moved=true;ED.sel={a:Math.min(t0,t),b:Math.max(t0,t),idx:-1};edRender();
+  },up:()=>{
+   if(!moved){ED.sel=null;edSeek(t0);edRender()}
+  }};
+ });
+ $('#edPlay').onclick=edTogglePlay;
+ $('#edX').onclick=()=>edClose();$('#edCancel').onclick=()=>edClose();
+ $('#edOv').addEventListener('click',e=>{if(e.target===$('#edOv'))edClose()});
+ $('#edZoom').oninput=e=>{
+  const tl=$('#edTl'),inn=$('#edIn');
+  const ct=inn.clientWidth?(tl.scrollLeft+tl.clientWidth/2)/inn.clientWidth:0;
+  ED.zoom=+e.target.value;edLayout();
+  tl.scrollLeft=Math.max(0,ct*inn.clientWidth-tl.clientWidth/2);
  };
- window.addEventListener('pointermove',move);
- window.addEventListener('pointerup',up);
- window.addEventListener('pointercancel',up);
-});
-$('#edMutes').addEventListener('click',e=>{
- const b=e.target.closest('.ed-mute');
- if(!b||ED.busy)return;
- e.preventDefault();e.stopPropagation();
- ED.mutes.splice(+b.dataset.i,1);
- edNorm();edRender();
- edHint('Звук на этом участке снова включён.');
-});
-$('#edMuteSel').onclick=()=>{
- if(ED.busy||!ED.sel)return;
- ED.mutes.push({s:ED.sel[0],e:ED.sel[1]});
- ED.sel=null;edNorm();edRender();
- edHint('Звук на выбранном участке будет выключен.');
-};
-$('#edReset').onclick=()=>{
- if(ED.busy)return;
- ED.start=0;ED.end=ED.duration;ED.mutes=[];ED.sel=null;
- edRender();edHint('Изменения сброшены.');
-};
-$('#edCancel').onclick=edClose;
-$('#edX').onclick=edClose;
-$('#edOv').addEventListener('click',e=>{if(e.target===$('#edOv'))edClose()});
-$('#edSave').onclick=edSave;
-edV.addEventListener('timeupdate',edTick);
-edV.addEventListener('seeked',edTick);
-edV.addEventListener('play',edTick);
-edV.addEventListener('pause',edTick);
+ $('#edSetS').onclick=()=>{const t=edV().currentTime;ED.start=Math.min(Math.max(0,t),ED.end-MINLEN);ED.dirty=true;edRender()};
+ $('#edSetE').onclick=()=>{const t=edV().currentTime;ED.end=Math.max(Math.min(ED.dur,t),ED.start+MINLEN);ED.dirty=true;edRender()};
+ $('#edMute').onclick=()=>{
+  const S=ED.sel;if(!S||S.idx!==-1)return;
+  ED.cuts.push([S.a,S.b]);ED.cuts=edNormCuts();ED.sel=null;ED.dirty=true;edRender();
+  edApplyMute(edV().currentTime);
+ };
+ $('#edUnmute').onclick=()=>{
+  const S=ED.sel;if(!S||S.idx<0)return;
+  ED.cuts.splice(S.idx,1);ED.sel=null;ED.dirty=true;edRender();edApplyMute(edV().currentTime);
+ };
+ $('#edAll').onchange=e=>{ED.noAudio=e.target.checked;ED.sel=null;ED.dirty=true;edRender();edApplyMute(edV().currentTime)};
+ $('#edExact').onchange=e=>{ED.exact=e.target.checked};
+ $('#edSave').onclick=edSave;
+ $('#edOv').addEventListener('keydown',e=>{
+  if(ED.saving)return;
+  const tg=e.target&&e.target.tagName;
+  if(e.key===' '&&tg!=='BUTTON'&&tg!=='INPUT'){e.preventDefault();edTogglePlay()}
+  else if(e.key==='['&&tg!=='INPUT'){$('#edSetS').click()}
+  else if(e.key===']'&&tg!=='INPUT'){$('#edSetE').click()}
+  else if(e.key==='ArrowLeft'&&tg!=='INPUT'){e.preventDefault();edSeek(edV().currentTime-(e.shiftKey?1:0.1))}
+  else if(e.key==='ArrowRight'&&tg!=='INPUT'){e.preventDefault();edSeek(edV().currentTime+(e.shiftKey?1:0.1))}
+ });
+ window.addEventListener('resize',()=>{if(!$('#edOv').hidden)edRuler()});
+}
+/* ---- волна звука ---- */
+function edDrawWave(){
+ const c=$('#edWave'),g=c.getContext('2d'),W=c.width,H=c.height;
+ g.clearRect(0,0,W,H);
+ const p=ED.peaks;if(!p)return;
+ let mx=0;for(let i=0;i<p.length;i++)if(p[i]>mx)mx=p[i];
+ const k=mx>0?1/Math.max(mx,.05):0;
+ g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--fg').trim()||'#fff';
+ for(let i=0;i<W;i++){
+  const a=Math.min(1,p[i]*k),h=Math.max(1,a*(H-8));
+  g.fillRect(i,(H-h)/2,1,h);
+ }
+}
+async function edLoadWave(tok){
+ ED.waveMsg='';
+ if(!ED.hasAudio){edRender();return}
+ const big=!ED.local&&((ED.x.size||0)>120*1024*1024);
+ let input=null;
+ try{
+  const mb=await mbLib();
+  if(tok!==ED.tok)return;
+  const source=ED.local?new mb.BlobSource(ED.local):new mb.UrlSource(ED.url,{maxCacheSize:32*1024*1024,parallelism:3});
+  input=new mb.Input({source,formats:mb.ALL_FORMATS});
+  const at=await input.getPrimaryAudioTrack();
+  if(tok!==ED.tok)return;
+  if(!at){ED.hasAudio=false;edRender();return}
+  if(big){ED.waveMsg='Файл большой — волна не рисуется, но куски звука выделять можно';edRender();return}
+  ED.waveMsg='Рисую звук…';edRender();
+  const sink=new mb.AudioBufferSink(at),N=4000,dur=ED.dur,peaks=new Float32Array(N);
+  let last=0;ED.peaks=null;
+  for await(const w of sink.buffers(0,dur)){
+   if(tok!==ED.tok)return;
+   const d=w.buffer.getChannelData(0),sr=w.buffer.sampleRate,stride=Math.max(1,Math.floor(sr/3000));
+   for(let i=0;i<d.length;i+=stride){
+    const b=Math.min(N-1,Math.max(0,Math.floor((w.timestamp+i/sr)/dur*N)));
+    const a=Math.abs(d[i]);if(a>peaks[b])peaks[b]=a;
+   }
+   const now=performance.now();
+   if(now-last>350){last=now;ED.peaks=peaks;edDrawWave()}
+  }
+  ED.peaks=peaks;ED.waveMsg='';edDrawWave();edRender();
+ }catch(e){
+  if(tok!==ED.tok)return;
+  console.warn(e);
+  ED.waveMsg=ED.peaks?'':'Волну звука показать не удалось, но куски можно выделять по времени';edRender();
+ }finally{
+  if(input)try{input.dispose()}catch(e){}
+ }
+}
+/* ---- сохранение ---- */
+function edWait(el,ev,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);el.addEventListener(ev,()=>{clearTimeout(t);res()},{once:true});el.addEventListener('error',()=>{clearTimeout(t);rej(new Error('error'))},{once:true})})}
+async function edNewThumb(key){
+ try{
+  const v=document.createElement('video');
+  v.crossOrigin='anonymous';v.muted=true;v.playsInline=true;v.preload='auto';
+  v.src=mediaUrl(key,false,'auto',true);
+  await edWait(v,'loadeddata',10000);
+  const sk=edWait(v,'seeked',10000);v.currentTime=Math.min(1,(v.duration||1)/10);await sk;
+  const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return false;
+  const k=Math.min(1,480/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+  v.removeAttribute('src');v.load();
+  if(!blob)return false;
+  await uploadFile(key+'@t',blob,'image/jpeg','',()=>{},new AbortController().signal);
+  bumpVer(key+'@t');
+  return true;
+ }catch(e){return false}
+}
+async function edSave(){
+ if(ED.saving||!ED.dur)return;
+ const key=ED.key,x=ED.x;
+ const trim=ED.start>0.03||ED.end<ED.dur-0.03;
+ const noAudio=ED.noAudio&&ED.hasAudio;
+ const cuts=noAudio||!ED.hasAudio?[]:edNormCuts();
+ if(!trim&&!noAudio&&!cuts.length){toast('Ничего не изменено');return}
+ edV().pause();
+ let m=null;try{m=await api('/api/meta?key='+enc(key))}catch(e){}
+ const label=(m&&m.label)||x.label||'video';
+ const local=fileCache.get(key)||null;
+ const size0=(m&&m.size)||x.size||(local&&local.size)||0;
+ ED.saving=true;
+ $('#edBody').classList.add('ed-lock');$('#edSave').disabled=true;$('#edCancel').disabled=true;$('#edX').disabled=true;
+ $('#edSave').textContent='Сохраняю…';
+ const pg=$('#edPg');pg.hidden=false;const bar=pg.firstElementChild;bar.style.width='0%';
+ let pw=0,pu=0;
+ $('#edSum').textContent='Читаю видео…';
+ try{
+  const res=await stripRun({key,blob:local,url:local?null:ED.url,name:label,size:size0||1,
+   edit:{start:ED.start,end:ED.end,dur:ED.dur,trim,cuts,noAudio,exact:ED.exact}},(stage,pct)=>{
+   if(stage==='open'){$('#edSum').textContent='Читаю видео…';return}
+   if(stage==='work')pw=pct;else pu=pct;
+   const p=Math.max(pw,pu);
+   bar.style.width=p+'%';
+   $('#edSum').textContent=(p>=99?'Завершаю…':'Обработка и загрузка: '+p+'%');
+  });
+  bar.style.width='100%';
+  fileCache.delete(key);bumpVer(key);
+  if(noAudio)await api('/api/file/mute',{method:'POST',body:{key,muted:true,real:true}}).catch(()=>{});
+  if(albumCache&&albumCache.folder===folderOf(key)){
+   const it=albumCache.items.find(i=>i.key===key);
+   if(it){if(res&&res.size)it.size=res.size;if(noAudio){it.muted=true;it.silent=true}}
+  }
+  $('#edSum').textContent='Обновляю превью…';
+  const th=await edNewThumb(key);
+  if(th&&albumCache&&albumCache.folder===folderOf(key)){const it=albumCache.items.find(i=>i.key===key);if(it)it.thumb=true}
+  ED.saving=false;ED.dirty=false;
+  await edClose(true);
+  toast('Видео сохранено и заменило старое');
+  showFile({key,folder:folderOf(key)});
+ }catch(e){
+  console.error(e);
+  ED.saving=false;
+  $('#edBody').classList.remove('ed-lock');$('#edCancel').disabled=false;$('#edX').disabled=false;
+  $('#edSave').textContent='Сохранить и заменить';pg.hidden=true;
+  $('#edSum').textContent='';
+  status('Не удалось сохранить: '+((e&&e.message)||'ошибка'),1);
+  edRender();
+ }
+}
+edInit();
 
 function initPlayer(wrap,curKey){
  if(!wrap)return;
