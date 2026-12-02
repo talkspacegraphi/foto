@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://foto-api.gdfhgdfdgd.workers.dev; media-src 'self' blob: https://foto-api.gdfhgdfdgd.workers.dev; connect-src 'self' blob: https://foto-api.gdfhgdfdgd.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Фото</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://foto-api.gdfhgdfdgd.workers.dev" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@800&display=swap"></noscript>
 <style>
 :root{--bg:#000;--fg:#fff;--mut:#8f8f8f;--line:#1f1f1f;--line2:#3a3a3a;--card:#0b0b0b;--surf:#0a0a0a;--field:#111;--seg:#161616;--hov:#111;--ov:rgba(0,0,0,.75);--glass:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.14);--shadow:rgba(0,0,0,.5);--pri:#fff;--prifg:#000;--e:cubic-bezier(.22,1,.36,1)}
 html[data-theme=light]{--bg:#f2f2f0;--fg:#000;--mut:#6b6b6b;--line:#e2e2e2;--line2:#c4c4c4;--card:#fff;--surf:#fff;--field:#f0f0f0;--seg:#e7e7e5;--hov:#f0f0f0;--ov:rgba(255,255,255,.7);--glass:rgba(255,255,255,.5);--gl2:rgba(255,255,255,.8);--bd:rgba(0,0,0,.08);--shadow:rgba(0,0,0,.12)}
@@ -383,6 +384,9 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  .sheet.ed .sf .sum{flex-basis:100%}
  .sheet.ed .sf .btn{flex:1}
 }
+
+.card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+@media(hover:none),(max-width:720px){.card,.card *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 </style>
 </head>
 <body>
@@ -712,7 +716,7 @@ const fileCache=new Map();
 const keepLocal=(k,f)=>{if(!k||!f)return;fileCache.set(k,f);if(fileCache.size>6)fileCache.delete(fileCache.keys().next().value)};
 
 const PREFS=JSON.parse(localStorage.getItem('foto_prefs')||'{}');
-let prefs={theme:PREFS.theme==='light'?'light':'dark',accent:PREFS.accent|0,snow:PREFS.snow===undefined?true:!!PREFS.snow};
+let prefs={theme:PREFS.theme==='light'?'light':'dark',accent:PREFS.accent|0,snow:PREFS.snow===undefined?!(matchMedia('(max-width:720px), (prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData)):!!PREFS.snow};
 const ACCENTS=[{n:'Ч/Б',c:null},{n:'Розовый',c:'#ff3d68'},{n:'Синий',c:'#3d8bff'},{n:'Зелёный',c:'#2ed573'},{n:'Оранжевый',c:'#ffa02e'},{n:'Фиолетовый',c:'#a66bff'}];
 const lum=h=>{const n=parseInt(h.slice(1),16);return(0.2126*(n>>16&255)+0.7152*(n>>8&255)+0.0722*(n&255))/255};
 
