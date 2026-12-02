@@ -965,7 +965,7 @@ async function showAlbum(folder){
  if(first.length)render(first,'');
  else{$('#aMeta').innerHTML='<span class="sk skl" style="width:150px"></span>';$('#aGrid').innerHTML=skCards(8)}
  try{
-  const d=await api('/api/album?folder='+enc(folder));
+  let d=await api('/api/album?folder='+enc(folder));for(let n=0;d.next!=null&&n<20;n++){const m=await api('/api/album?folder='+enc(folder)+'&cursor='+d.next);d={items:d.items.concat(m.items||[]),title:d.title,next:m.next}}
   if(my!==nav)return;
   const server=d.items||[];const keys=new Set(server.map(x=>x.key));
   const merged=[...server,...seed.filter(x=>!keys.has(x.key))];
