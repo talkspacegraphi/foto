@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
 <title>Фото</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://foto-api.gdfhgdfdgd.workers.dev" crossorigin><link rel="preconnect" href="https://s3.us-east-005.backblazeb2.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://foto-api.gdfhgdfdgd.workers.dev" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--fg:#fff;--mut:#8f8f8f;--line:#1f1f1f;--line2:#3a3a3a;--card:#0b0b0b;--surf:#0a0a0a;--field:#111;--seg:#161616;--hov:#111;--ov:rgba(0,0,0,.75);--glass:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.14);--shadow:rgba(0,0,0,.5);--pri:#fff;--prifg:#000;--e:cubic-bezier(.22,1,.36,1)}
@@ -43,7 +44,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 .foot b{font-weight:800;color:var(--fg);background:linear-gradient(90deg,var(--mut),var(--fg),var(--mut)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
 @keyframes shine{to{background-position:200% 0}}
 
-.view{max-width:1200px;margin:0 auto;padding:44px 24px 90px;position:relative;z-index:2}
+.view{max-width:1320px;margin:0 auto;padding:56px 32px 100px;position:relative;z-index:2}
 .view:not([hidden]){animation:rise .55s var(--e) both}
      .home{max-width:780px;margin:7vh auto 0}
 h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacing:-.035em;margin:0 0 18px;animation:rise .8s var(--e) both}
@@ -78,11 +79,11 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 .back{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;font-size:14px;margin-bottom:18px;transition:color .25s,transform .3s var(--e)}
 .back:hover{color:var(--fg);transform:translateX(-3px)}
-.ph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.ph{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:34px}
 .ph h2{font:800 clamp(24px,4vw,38px)/1.15 Unbounded,Manrope,sans-serif;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
 .ttl{border-radius:10px;padding:2px 8px;margin-left:-8px;cursor:text;outline:none;transition:background .3s}
 .ttl:hover,.ttl:focus{background:rgba(127,127,127,.14)}
-.ph p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.ph p{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.5}
 .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ph .acts{margin-left:auto}
 .ibtn{position:relative;width:42px;height:42px;border-radius:14px;border:1px solid var(--line2);background:var(--btn);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:background .25s,border-color .25s,transform .35s var(--e),color .25s;text-decoration:none;flex-shrink:0}
@@ -94,8 +95,11 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .ibtn:hover .tip,.ibtn:focus-visible .tip{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(hover:none){.ibtn .tip{display:none}}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.card{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);animation:rise .7s var(--e) both;animation-delay:calc(var(--d,0)*55ms);transition:transform .45s var(--e),border-color .3s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+/* мало файлов — показываем крупнее, чтобы не было одинокой плитки в углу */
+#aGrid[data-n="1"]{grid-template-columns:minmax(0,560px)}
+#aGrid[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);animation:rise .7s var(--e) both;animation-delay:calc(var(--d,0)*55ms);transition:transform .45s var(--e),border-color .3s}
 .card:hover{transform:translateY(-4px);border-color:var(--mut)}
 .card>img,.card>video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--e)}
 .card:hover>img,.card:hover>video{transform:scale(1.05)}
@@ -277,7 +281,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  .home{margin-top:3vh}
  .drop{padding:20px;gap:14px}
  .dic{width:50px;height:50px;border-radius:15px}
- .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
  .card{border-radius:14px}
  .cb{opacity:1;transform:none;left:6px;right:6px;bottom:6px;padding:4px}
  .cbtn{width:30px;height:30px}
@@ -429,7 +433,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <main class="view" id="vAlbum" hidden>
  <a class="back" href="#/" data-nav><svg class="i"><use href="#i-back"/></svg>На главную</a>
- <div class="ph"><div><h2 id="aTitle" class="ttl" contenteditable="true" spellcheck="false" title="Нажми, чтобы переименовать"></h2><p id="aMeta"></p></div><div class="acts" id="aActs"></div></div>
+ <div class="ph"><div><h2 id="aTitle" class="ttl" contenteditable="plaintext-only" spellcheck="false" title="Нажми, чтобы переименовать"></h2><p id="aMeta"></p></div><div class="acts" id="aActs"></div></div>
  <div class="grid" id="aGrid"></div>
 </main>
 
@@ -490,12 +494,12 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 <div class="veil" id="veil" hidden><div>Отпусти, чтобы загрузить</div></div>
 <div class="toast" id="toast"></div>
-<button class="btn cancelUp" id="upCancel" hidden onclick="ctl&&ctl.abort()">Отменить загрузку</button>
+<button class="btn cancelUp" id="upCancel" hidden type="button">Отменить загрузку</button>
 <input id="file" type="file" hidden multiple accept="image/*,video/*,audio/*">
 
 <script type="text/js-worker" id="stripSrc">
 const PART=8*1024*1024, CONC=3, MAX_WEBM=400*1024*1024;
-const CDN=['https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5'];
+const CDN=['__MB__','https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5'];
 let MB=null;
 async function lib(){
  if(MB)return MB;
@@ -732,14 +736,18 @@ function parseFolder(f){
 }
 let mediaProxy=false;
 const mediaUrl=(key,dl,q,stream)=>{let u=API+'/m/'+key.split('/').map(enc).join('/');const p=[];if(dl)p.push('download=1');if(stream&&!mediaProxy)p.push('stream=1');if(q&&q!=='auto')p.push('q='+enc(q));const v=VER[key];if(v)p.push('v='+v);return u+(p.length?'?'+p.join('&'):'')};
-const PAGE=location.origin+location.pathname;
+// Локальная копия mediabunny (лежит рядом с index.html). CDN-адреса ниже —
+// только запасной вариант: jsdelivr/unpkg из России часто тормозят или недоступны.
+const MB_LOCAL=new URL('mediabunny.min.js',location.href).href;
 const FOLDER_RE=/^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/;
 const ID8=/^[iva][a-z0-9]{7}$/, NEWT=/^[iva][a-z0-9]{7}-/;
 const folderOf=key=>key.includes('/')?key.split('/')[0]:'';
 const albumLink=f=>'#/'+f;
-const albumPageLink=f=>PAGE+albumLink(f);
+// Ссылки для шаринга идут через Worker (/s/...): у них настоящий путь, а не #,
+// поэтому Discord/Telegram видят Open Graph и рисуют превью с картинкой.
+const albumPageLink=f=>API+'/s/'+enc(f);
 const fileHref=key=>{const f=folderOf(key);if(!f)return'#/f/'+key.split('/').map(enc).join('/');const t=key.slice(f.length+1);return'#/'+f+'/'+(NEWT.test(t)?t.slice(0,8):enc(t))};
-const pageLink=key=>PAGE+fileHref(key);
+const pageLink=key=>{const f=folderOf(key);if(!f)return API+'/m/'+key.split('/').map(enc).join('/');const t=key.slice(f.length+1);return API+'/s/'+enc(f)+'/'+(NEWT.test(t)?t.slice(0,8):enc(t))};
 const parseAlbumToken=tok=>{
  if(!tok)return'';
  const tryDec=s=>{const f=b64d(s);return f&&FOLDER_RE.test(f)?f:''};
@@ -912,7 +920,7 @@ async function showAlbum(folder){
  setView('album');cur.album=folder;touchAlbumEntry(folder);const info=parseFolder(folder);
  const own=isAlbumOwner(folder);
  $('#upBtn').hidden=!own;
- ttl.contentEditable=own?'true':'false';ttl.title=own?'Нажми, чтобы переименовать':'';
+ ttl.contentEditable=own?'plaintext-only':'false';ttl.title=own?'Нажми, чтобы переименовать':'';
  const seed=fresh&&fresh.folder===folder?fresh.items:[];fresh=null;
  const cached=!seed.length&&albumCache&&albumCache.folder===folder?albumCache.items:[];
  document.title=info.title+' — Фото';
@@ -931,8 +939,10 @@ async function showAlbum(folder){
   const meta=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
   $('#aMeta').textContent=meta+(own&&items.length?' · удалится сам через 14 дней без просмотров':'');
   items.forEach(it=>{if(it.type==='video'&&it.size)VER[it.key]=it.size});
-  $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
-  lazyVideos($('#aGrid'));
+  const grid=$('#aGrid');
+  grid.dataset.n=items.length;
+  grid.innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
+  lazyVideos(grid);
  };
  const first=seed.length?seed:cached;
  if(first.length)render(first,'');
@@ -1031,7 +1041,7 @@ function setupMuteBox(x,key){
 let stripW=null,stripP=null;
 function stripWorker(){
  if(stripW)return stripW;
- const src=$('#stripSrc').textContent;
+ const src=$('#stripSrc').textContent.split('__MB__').join(MB_LOCAL);
  const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
  w.onmessage=e=>{
   const d=e.data||{},j=stripP;if(!j)return;
@@ -1094,7 +1104,7 @@ async function stripAudio(x,key,btn){
 let mbMain=null;
 async function mbLib(){
  if(mbMain)return mbMain;
- for(const u of ['https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5']){
+ for(const u of [MB_LOCAL,'https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5']){
   try{mbMain=await import(u);return mbMain}catch(e){}
  }
  throw new Error('Не удалось загрузить модуль обработки видео (проверь интернет)');
@@ -1838,6 +1848,13 @@ async function saveTitle(folder,t){
 ttl.onfocus=()=>{ttl.dataset.v=ttl.textContent};
 ttl.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ttl.blur()}if(e.key==='Escape'){ttl.textContent=ttl.dataset.v;ttl.blur()}};
 ttl.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\s+/g,' '))};
+// Заголовок альбома — только текст. Перетаскивание в него HTML-фрагмента
+// (или вставка с форматированием) иначе может подсунуть в страницу чужую разметку.
+['drop','dragover'].forEach(ev=>ttl.addEventListener(ev,e=>e.preventDefault()));
+ttl.addEventListener('input',()=>{
+ const t=ttl.textContent;
+ if(ttl.childElementCount)ttl.textContent=t;
+});
 ttl.onblur=()=>{const t=ttl.textContent.trim().slice(0,100);if(!cur.album)return;if(!t){ttl.textContent=ttl.dataset.v;return}if(t===ttl.dataset.v){ttl.textContent=t;return}saveTitle(cur.album,t)};
 
 const pick=()=>$('#file').click();
@@ -1846,6 +1863,7 @@ const lockedAlbum=()=>cur.view==='album'&&!!cur.album&&!isAlbumOwner(cur.album);
 $('#upBtn').onclick=pick;
 $('#drop').onclick=pick;
 $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
+$('#upCancel').onclick=()=>{if(ctl)ctl.abort()};
 $('#file').onchange=e=>{stageFiles([...e.target.files],tgt());e.target.value=''};
 let dc=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();if(lockedAlbum())return;dc++;$('#veil').hidden=false});
