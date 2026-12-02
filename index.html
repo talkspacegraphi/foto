@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Фото</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://foto-api.gdfhgdfdgd.workers.dev" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
@@ -14,6 +16,13 @@ html[data-theme=light]{--bg:#f2f2f0;--fg:#000;--mut:#6b6b6b;--line:#e2e2e2;--lin
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:500 15px/1.5 Manrope,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;animation:fade .6s ease both;transition:background .5s,color .5s}
+/* мягкий свет от акцентного цвета: меняешь цвет в настройках — меняется и заливка */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:78vh;z-index:0;pointer-events:none;
+ background:radial-gradient(46% 58% at 50% -12%,color-mix(in srgb,var(--pri) 24%,transparent),transparent 70%),
+            radial-gradient(34% 44% at 84% 2%,color-mix(in srgb,var(--pri) 13%,transparent),transparent 74%);
+ transition:background .6s ease}
+html[data-theme=light] body::before{background:radial-gradient(46% 58% at 50% -12%,color-mix(in srgb,var(--pri) 10%,transparent),transparent 70%),
+            radial-gradient(34% 44% at 84% 2%,color-mix(in srgb,var(--pri) 6%,transparent),transparent 74%)}
 button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -25,7 +34,9 @@ html{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
 .top{position:sticky;top:12px;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;width:min(1100px,calc(100% - 24px));margin:12px auto 0;padding:0 12px 0 20px;border:1px solid var(--bd);border-radius:22px;background:linear-gradient(135deg,var(--gl2),var(--glass));box-shadow:0 8px 32px var(--shadow),inset 0 1px 0 var(--gl2);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);animation:drop .6s var(--e) both;transition:background .5s,border-color .5s}
-.brand{justify-self:start;font:800 16px Unbounded,Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .25s}.brand:hover{opacity:.6}
+.brand{justify-self:start;display:inline-flex;align-items:center;gap:9px;font:800 16px Unbounded,Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .25s}.brand:hover{opacity:.6}
+.brand img{width:26px;height:26px;display:block;object-fit:contain;filter:drop-shadow(0 0 9px rgba(255,255,255,.45));transition:filter .4s}
+html[data-theme=light] .brand img{filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
 .hr{justify-self:end;display:flex;gap:6px}
 .top .up{width:40px;height:40px;padding:0;gap:0;border:0;border-radius:999px;justify-content:center;overflow:hidden;background:transparent;color:var(--fg);transition:width .5s cubic-bezier(.65,0,.35,1),gap .5s cubic-bezier(.65,0,.35,1),background .3s,color .3s,transform .25s ease}
 .top .up:hover{width:150px;gap:8px;background:var(--fg);color:var(--bg)}
@@ -117,6 +128,11 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 .stage{display:grid;place-items:center;min-height:300px;border-radius:24px;border:1px solid var(--line);background:var(--card);overflow:hidden;animation:rise .6s var(--e) both}
 .stage img,.stage video{display:block;max-width:100%;max-height:74vh}
+/* просмотр фото: колесо — зум, перетаскивание — сдвиг, двойной клик — сброс */
+.stage.zoom{cursor:zoom-in;touch-action:pan-y}
+.stage.zoom.zoomed{cursor:grab;touch-action:none}
+.stage.zoom.dragging{cursor:grabbing}
+.stage.zoom img{transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none}
 .stage audio{width:min(520px,88%);margin:60px 0}
 .stage .spin{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--fg);animation:spin .8s linear infinite}
 .vp{position:relative;width:100%;max-width:100%;background:#000;line-height:0}
@@ -393,7 +409,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <canvas id="snow" hidden></canvas>
 
 <header class="top">
- <a class="brand" href="#/" data-nav>Фото</a>
+ <a class="brand" href="#/" data-nav><img src="assets/mark.png" alt="" width="26" height="26" decoding="async">Фото</a>
  <button class="btn pri up" id="upBtn" aria-label="Загрузить"><svg class="i"><use href="#i-up"/></svg><span class="up-t">Загрузить</span></button>
  <div class="hr">
   <button class="btn ib" id="thBtn" aria-label="Тема"></button>
@@ -1009,7 +1025,7 @@ async function showFile(ref){
  const key=x.key;
  const vq='auto';
  const src=mediaUrl(key,false,vq,true);
- if(x.type==='image')st.innerHTML=`<img src="${safe(src)}" alt="${safe(x.label)}">`;
+ if(x.type==='image'){st.innerHTML=`<img src="${safe(src)}" alt="${safe(x.label)}">`;initZoom(st);}
  else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${safe(src)}" playsinline webkit-playsinline preload="metadata"${x.thumb?' poster="'+safe(mediaUrl(key+'@t'))+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload" hidden><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
  else if(x.type==='audio')st.innerHTML=`<audio src="${safe(src)}" controls></audio>`;
  else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${safe(mediaUrl(key,1))}" download>${ic('dl')}Скачать файл</a></div>`;
@@ -1490,6 +1506,81 @@ async function edSave(){
  }
 }
 edInit();
+
+function initZoom(stage){
+ const img=stage.querySelector('img');if(!img)return;
+ stage.classList.add('zoom');
+ stage.title='Колесо — приблизить, перетаскивание — сдвинуть, двойной клик — сброс';
+ let s=1,tx=0,ty=0,drag=null,pinch=null;
+ const pts=new Map();
+ const apply=()=>{
+  img.style.transform=s===1?'':'translate3d('+tx+'px,'+ty+'px,0) scale('+s.toFixed(4)+')';
+  stage.classList.toggle('zoomed',s>1.001);
+ };
+ const clamp=()=>{
+  const mx=Math.max(0,(img.clientWidth*s-stage.clientWidth)/2);
+  const my=Math.max(0,(img.clientHeight*s-stage.clientHeight)/2);
+  tx=Math.min(mx,Math.max(-mx,tx));ty=Math.min(my,Math.max(-my,ty));
+ };
+ const reset=()=>{s=1;tx=0;ty=0;apply()};
+ const zoomAt=(x,y,ns)=>{
+  ns=Math.min(6,Math.max(1,ns));
+  if(Math.abs(ns-s)<1e-4)return;
+  const k=ns/s,cx=x-stage.clientWidth/2,cy=y-stage.clientHeight/2;
+  tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;s=ns;
+  if(s<=1.001)reset();else{clamp();apply()}
+ };
+ stage.addEventListener('wheel',e=>{
+  // при обычном масштабе не мешаем странице прокручиваться вниз
+  if(s<=1.001&&e.deltaY>0)return;
+  e.preventDefault();
+  const r=stage.getBoundingClientRect();
+  zoomAt(e.clientX-r.left,e.clientY-r.top,s*(e.deltaY<0?1.18:1/1.18));
+ },{passive:false});
+ stage.addEventListener('dblclick',e=>{
+  e.preventDefault();
+  if(s>1.001)return reset();
+  const r=stage.getBoundingClientRect();
+  zoomAt(e.clientX-r.left,e.clientY-r.top,2.5);
+ });
+ stage.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){
+   const [a,b]=[...pts.values()];
+   pinch={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),s:s};
+   drag=null;return;
+  }
+  if(s<=1.001)return;
+  drag={x:e.clientX,y:e.clientY,tx:tx,ty:ty,id:e.pointerId};
+  stage.classList.add('dragging');
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ stage.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){
+   const [a,b]=[...pts.values()];
+   const d=Math.hypot(a.x-b.x,a.y-b.y);
+   const ns=Math.min(6,Math.max(1,pinch.s*d/pinch.d));
+   const k=ns/s,r=stage.getBoundingClientRect();
+   const cx=(a.x+b.x)/2-r.left-stage.clientWidth/2,cy=(a.y+b.y)/2-r.top-stage.clientHeight/2;
+   tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;s=ns;
+   if(s<=1.001)reset();else{clamp();apply()}
+   return;
+  }
+  if(!drag||e.pointerId!==drag.id)return;
+  tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);
+  clamp();apply();
+ });
+ const up=e=>{
+  pts.delete(e.pointerId);
+  if(pts.size<2)pinch=null;
+  if(drag&&e.pointerId===drag.id){drag=null;stage.classList.remove('dragging')}
+ };
+ ['pointerup','pointercancel'].forEach(ev=>stage.addEventListener(ev,up));
+ apply();
+}
 
 function initPlayer(wrap,curKey){
  if(!wrap)return;
