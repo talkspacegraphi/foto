@@ -19,14 +19,12 @@ video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;backgroun
 </style>
 </head>
 <body>
-<video id="v" playsinline webkit-playsinline preload="auto" controls></video>
+<video id="v" autoplay playsinline webkit-playsinline preload="auto" controls></video>
 <a class="back" href="../">ФОТО</a>
-<button class="hint" id="unmute" type="button">Нажми, чтобы включить звук</button>
+<button class="hint" id="unmute" type="button">Нажми в любое место, чтобы включить звук</button>
 <div class="msg" id="msg"></div>
 <script>
 const API='https://foto-api.gdfhgdfdgd.workers.dev';
-// Ключ файла: открытый файл на сайте даёт ссылку вида .../foto/#/67abc/x1y2z3-клип.mp4
-// Вставь сюда часть после #/ — например '67abc/x1y2z3-klip.mp4'.
 const VIDEO='/cdi5h4iuso/vn9x3137-villian_madk1d_-_2_ft._2026_1080p.mp4';
 
 const v=document.getElementById('v');
@@ -42,17 +40,33 @@ if(!key){
 }else{
   v.src=API+'/m/'+key.split('/').filter(Boolean).map(encodeURIComponent).join('/');
   v.addEventListener('error',()=>show('Видео не нашлось — возможно, ссылка устарела.'));
-  const start=()=>v.play().catch(()=>{
-    v.muted=true;
-    v.play().catch(()=>{});
-    hint.classList.add('on');
-  });
+
+  const unlockSound=()=>{
+    v.muted=false;
+    v.volume=1;
+    if(v.paused) v.play().catch(()=>{});
+    hint.classList.remove('on');
+    ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.removeEventListener(ev,unlockSound));
+  };
+
+  const start=()=>{
+    v.muted=false;
+    v.volume=1;
+    v.play().then(()=>{
+      hint.classList.remove('on');
+    }).catch(()=>{
+      v.muted=true;
+      v.play().catch(()=>{});
+      hint.classList.add('on');
+      ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,unlockSound,{passive:true}));
+    });
+  };
+
   v.addEventListener('loadeddata',()=>{ if(v.paused) start(); },{once:true});
   v.addEventListener('canplay',()=>{ if(v.paused) start(); },{once:true});
   start();
-  const unmute=()=>{ if(v.muted){ v.muted=false; hint.classList.remove('on'); } };
-  hint.addEventListener('click',unmute);
-  document.addEventListener('pointerdown',unmute,{once:true});
+
+  hint.addEventListener('click',unlockSound);
   v.addEventListener('click',()=>{ if(v.paused) v.play().catch(()=>{}); });
 }
 </script>
