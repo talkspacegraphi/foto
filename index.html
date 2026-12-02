@@ -163,8 +163,10 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
 .vp.nomute .vp-vol{display:none}
 .mutebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
-.mutebox .hint{flex-basis:100%;margin:0;color:var(--mut);font-size:12px}
-.mutebox .save{margin-left:auto}
+.mutebox .mbx{flex:1;min-width:190px}
+.mutebox .mbx b{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
+.mutebox .hint{margin:0;color:var(--mut);font-size:12px;line-height:1.35}
+.mutebox .btn{margin-left:auto}
 .ibtn:disabled{opacity:.35;pointer-events:none}
 .btn.dng{background:#ff4d4d;border-color:#ff4d4d;color:#fff}
 .btn.dng:hover{filter:brightness(.92)}
@@ -319,7 +321,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <a class="back" id="fBack" href="#/" data-nav><svg class="i"><use href="#i-back"/></svg><span></span></a>
  <div class="stage" id="stage"></div>
  <div class="fi"><div><h2 id="fName"></h2><p id="fMeta"></p></div><div class="acts" id="fActs"></div></div>
- <div class="mutebox" id="muteBox" hidden><label class="chk"><input type="checkbox" id="muteChk"><span class="bx"><svg class="i"><use href="#i-ok"/></svg></span>Вырезать звук</label><button class="ibtn save" id="muteSave" type="button" disabled aria-label="Сохранить"><svg class="i"><use href="#i-ok"/></svg><span class="tip">Сохранить</span></button><p class="hint">Видео станет без звука для всех. Эту настройку видите только вы, её можно отключить в любой момент.</p></div>
+ <div class="mutebox" id="muteBox" hidden><div class="mbx"><b id="muteT">Звук в видео</b><p class="hint" id="muteHint"></p></div><button class="btn dng" id="muteGo" type="button">Убрать звук</button></div>
 </main>
 
 <footer class="foot">by <b>ilyxa haruki</b></footer>
@@ -345,6 +347,133 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <button class="btn cancelUp" id="upCancel" hidden onclick="ctl&&ctl.abort()">Отменить загрузку</button>
 <input id="file" type="file" hidden multiple accept="image/*,video/*,audio/*">
 
+<script type="text/js-worker" id="stripSrc">
+const PART=16*1024*1024, CONC=3, MAX_WEBM=400*1024*1024;
+const CDN=['https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5'];
+let MB=null;
+async function lib(){
+ if(MB)return MB;
+ for(const u of CDN){
+  try{MB=await import(u);return MB}catch(e){}
+ }
+ throw new Error('Не удалось загрузить модуль обработки видео (проверь интернет)');
+}
+const post=m=>self.postMessage(m);
+async function call(base,path,owner,body){
+ const r=await fetch(base+path,{method:'POST',headers:{'content-type':'application/json','x-owner':owner},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(d.error||('Ошибка '+r.status));e.status=r.status;throw e}
+ return d;
+}
+self.onmessage=e=>{const d=e.data;if(d&&d.type==='start')run(d).catch(err=>post({type:'error',message:(err&&err.message)||'Не удалось обработать файл'}))};
+function makeSink(putPart){
+ const head=new Uint8Array(PART),tail=new Uint8Array(PART),parts=[],waiters=[];
+ let headEnd=0,tailFill=0,tailBytes=0,started=false,nextNo=2,inflight=0,failed=null;
+ const wake=()=>{const w=waiters.shift();if(w)w()};
+ const enqueue=(n,bytes)=>{
+  inflight++;
+  putPart(n,bytes).then(etag=>{parts.push({partNumber:n,etag})}).catch(e=>{if(!failed)failed=e}).finally(()=>{inflight--;wake()});
+ };
+ const flushTail=()=>{const b=tail.slice(0,PART);tailFill=0;tailBytes+=PART;enqueue(nextNo++,b)};
+ const addTail=u=>{
+  let o=0;
+  while(o<u.length){
+   const room=PART-tailFill,n=Math.min(room,u.length-o);
+   tail.set(u.subarray(o,o+n),tailFill);tailFill+=n;o+=n;
+   if(tailFill===PART)flushTail();
+  }
+ };
+ const sink={
+  parts,total:0,
+  write(data,pos){
+   if(failed)throw failed;
+   const end=pos+data.length;
+   if(end<=PART){head.set(data,pos);if(end>headEnd)headEnd=end;return}
+   if(pos>=PART){
+    if(pos-PART!==tailBytes+tailFill)throw new Error('Сбой сборки файла');
+    started=true;addTail(data);
+   }else{
+    const n=PART-pos;
+    head.set(data.subarray(0,n),pos);headEnd=PART;started=true;addTail(data.subarray(n));
+   }
+   if(inflight>=CONC)return new Promise(r=>waiters.push(r));
+  },
+  async finish(){
+   if(failed)throw failed;
+   if(started&&tailFill>0){const b=tail.slice(0,tailFill);tailFill=0;tailBytes+=b.length;enqueue(nextNo++,b)}
+   while(inflight>0)await new Promise(r=>waiters.push(r));
+   if(failed)throw failed;
+   await putPart(1,started?head.slice(0,PART):head.slice(0,headEnd));
+   sink.total=started?PART+tailBytes:headEnd;
+  }
+ };
+ return sink;
+}
+async function run(job){
+ const mb=await lib();
+ const base=job.api,owner=job.owner,key=job.key,est=Math.max(1,Number(job.size)||1);
+ let input=null,uploadId=null;
+ try{
+  post({type:'p',stage:'open',pct:0});
+  const source=job.blob?new mb.BlobSource(job.blob):new mb.UrlSource(job.url,{maxCacheSize:32*1024*1024,parallelism:3});
+  input=new mb.Input({source,formats:mb.ALL_FORMATS});
+  const vt=await input.getPrimaryVideoTrack();
+  const at=await input.getPrimaryAudioTrack();
+  if(!vt)throw new Error('В файле нет видеодорожки');
+  if(!at){post({type:'done',already:true});return}
+  const codec=vt.codec;
+  const webm=codec==='vp8'||codec==='vp9'||codec==='av1';
+  if(webm&&est>MAX_WEBM)throw new Error('WebM больше 400 МБ пока нельзя обработать в браузере');
+  const format=webm?new mb.WebMOutputFormat():new mb.Mp4OutputFormat({fastStart:false});
+  const created=await call(base,'/api/upload/create',owner,{key,contentType:format.mimeType,size:est,name:job.name||''});
+  uploadId=created.uploadId;
+  let uploaded=0,parts=[],total=0;
+  const putPart=async(n,bytes)=>{
+   const s=await call(base,'/api/upload/sign',owner,{key,uploadId,n});
+   const r=await fetch(s.url,{method:'PUT',body:bytes});
+   if(!r.ok)throw new Error('Часть '+n+' не загрузилась ('+r.status+')');
+   const etag=r.headers.get('etag');
+   if(!etag)throw new Error('Хранилище не подтвердило часть '+n);
+   uploaded+=bytes.length;
+   post({type:'p',stage:'up',pct:Math.min(99,Math.round(uploaded/est*100))});
+   return etag;
+  };
+  const convOpts={input,audio:{discard:true},copy:{mode:'forced'},showWarnings:false};
+  if(webm){
+   const target=new mb.BufferTarget();
+   const output=new mb.Output({format,target});
+   const conv=await mb.Conversion.init(Object.assign({output},convOpts));
+   if(!conv.isValid||!conv.utilizedTracks.some(t=>t.type==='video'))throw new Error('Этот кодек нельзя сохранить без перекодирования');
+   conv.onProgress=p=>post({type:'p',stage:'work',pct:Math.round(p*100)});
+   await conv.execute();
+   const buf=new Uint8Array(target.buffer);
+   total=buf.length;
+   const n=Math.max(1,Math.ceil(buf.length/PART)),res=new Array(n);
+   let idx=0;
+   const worker=async()=>{while(idx<n){const i=idx++;res[i]={partNumber:i+1,etag:await putPart(i+1,buf.subarray(i*PART,Math.min(buf.length,(i+1)*PART)))}}};
+   await Promise.all(Array.from({length:Math.min(4,n)},worker));
+   parts=res;
+  }else{
+   const sink=makeSink(putPart);
+   const stream=new WritableStream({write(ch){if(ch.type==='write')return sink.write(ch.data,ch.position)},close(){return sink.finish()}});
+   const output=new mb.Output({format,target:new mb.StreamTarget(stream,{chunked:false})});
+   const conv=await mb.Conversion.init(Object.assign({output},convOpts));
+   if(!conv.isValid||!conv.utilizedTracks.some(t=>t.type==='video'))throw new Error('Этот кодек нельзя сохранить без перекодирования');
+   conv.onProgress=p=>post({type:'p',stage:'work',pct:Math.round(p*100)});
+   await conv.execute();
+   total=sink.total;
+   parts=sink.parts;
+  }
+  parts.sort((a,b)=>a.partNumber-b.partNumber);
+  await call(base,'/api/upload/complete',owner,{key,uploadId,parts});
+  uploadId=null;
+  post({type:'done',size:total});
+ }finally{
+  if(uploadId)call(base,'/api/upload/abort',owner,{key,uploadId}).catch(()=>{});
+  if(input)try{input.dispose()}catch(e){}
+ }
+}
+</script>
 <script>
 const API='https://foto-api.gdfhgdfdgd.workers.dev';
 const $=s=>document.querySelector(s), enc=encodeURIComponent;
@@ -358,6 +487,10 @@ const OWNED='foto_owned';
 const getOwned=()=>{try{return JSON.parse(localStorage.getItem(OWNED)||'[]')}catch(e){return[]}};
 const markOwned=f=>{if(!f)return;try{const a=getOwned().filter(x=>x!==f);a.unshift(f);if(a.length>200)a.length=200;localStorage.setItem(OWNED,JSON.stringify(a))}catch(e){}};
 const isAlbumOwner=f=>!!f&&getOwned().includes(f);
+const VER=Object.create(null);
+const bumpVer=k=>{if(k)VER[k]=Date.now()};
+const fileCache=new Map();
+const keepLocal=(k,f)=>{if(!k||!f)return;fileCache.set(k,f);if(fileCache.size>6)fileCache.delete(fileCache.keys().next().value)};
 
 const PREFS=JSON.parse(localStorage.getItem('foto_prefs')||'{}');
 let prefs={theme:PREFS.theme==='light'?'light':'dark',accent:PREFS.accent|0,snow:PREFS.snow===undefined?true:!!PREFS.snow};
@@ -399,7 +532,7 @@ function parseFolder(f){
  const name=f.replace(/-[a-z0-9]{3,6}$/,'').replace(/-/g,' ').trim();
  return{time:0,title:name?name[0].toUpperCase()+name.slice(1):'Альбом'};
 }
-const mediaUrl=(key,dl,q)=>{let u=API+'/m/'+key.split('/').map(enc).join('/');const p=[];if(dl)p.push('download=1');if(q&&q!=='auto')p.push('q='+enc(q));return u+(p.length?'?'+p.join('&'):'')};
+const mediaUrl=(key,dl,q)=>{let u=API+'/m/'+key.split('/').map(enc).join('/');const p=[];if(dl)p.push('download=1');if(q&&q!=='auto')p.push('q='+enc(q));const v=VER[key];if(v)p.push('v='+v);return u+(p.length?'?'+p.join('&'):'')};
 const PAGE=location.origin+location.pathname;
 const FOLDER_RE=/^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/;
 const ID8=/^[iva][a-z0-9]{7}$/, NEWT=/^[iva][a-z0-9]{7}-/;
@@ -520,7 +653,7 @@ function fileCard(x,i=0){
 }
 
 const VIEWS={home:'#vHome',album:'#vAlbum',file:'#vFile'};
-function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null,fileKey:null};scrollTo(0,0)}
+function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null,fileKey:null};$('#upBtn').hidden=false;scrollTo(0,0)}
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
  const raw=location.hash.slice(1);
@@ -553,6 +686,7 @@ function route(){
 async function showAlbum(folder){
  setView('album');cur.album=folder;touchAlbumEntry(folder);const info=parseFolder(folder);
  const own=isAlbumOwner(folder);
+ $('#upBtn').hidden=!own;
  ttl.contentEditable=own?'true':'false';ttl.title=own?'Нажми, чтобы переименовать':'';
  const seed=fresh&&fresh.folder===folder?fresh.items:[];fresh=null;
  document.title=info.title+' — Фото';
@@ -569,6 +703,7 @@ async function showAlbum(folder){
   touchAlbumEntry(folder,t);
   const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
   $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
+  items.forEach(it=>{if(it.type==='video'&&it.size)VER[it.key]=it.size});
   $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
  };
  if(seed.length)render(seed,'');
@@ -613,17 +748,78 @@ async function showFile(ref){
 }
 
 function setupMuteBox(x,key){
- const box=$('#muteBox');
+ const box=$('#muteBox'),btn=$('#muteGo');
  if(x.type!=='video'||!isAlbumOwner(folderOf(key))){box.hidden=true;return}
- const chk=$('#muteChk'),btn=$('#muteSave');let saved=!!x.muted;
- chk.checked=saved;btn.disabled=true;box.hidden=false;
- chk.onchange=()=>{btn.disabled=chk.checked===saved};
- btn.onclick=async()=>{
-  btn.disabled=true;const want=chk.checked;
-  try{await api('/api/file/mute',{method:'POST',body:{key,muted:want}});saved=want;x.muted=want;const vp=$('#vp');if(vp&&vp._setLock)vp._setLock(want);toast(want?'Звук вырезан':'Звук возвращён')}
-  catch(e){chk.checked=saved;status('Ошибка: '+e.message,1)}
-  btn.disabled=chk.checked===saved;
+ box.hidden=false;btn.hidden=false;btn.disabled=false;btn.textContent='Убрать звук';
+ if(x.silent){
+  $('#muteT').textContent='Звука нет';
+  $('#muteHint').textContent='Звуковая дорожка удалена из самого файла — скачанное видео тоже без звука.';
+  btn.hidden=true;
+ }else{
+  $('#muteT').textContent='Звук в видео';
+  $('#muteHint').textContent=x.muted?'Файл помечен «без звука», но дорожка в нём осталась: в скачанном видео звук будет. Нажми, чтобы удалить её совсем.':'Убрать звук навсегда: дорожка удаляется из файла, поэтому скачанное видео тоже будет без звука.';
+  btn.onclick=()=>stripAudio(x,key,btn);
+ }
+}
+let stripW=null,stripP=null;
+function stripWorker(){
+ if(stripW)return stripW;
+ const src=$('#stripSrc').textContent;
+ const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
+ w.onmessage=e=>{
+  const d=e.data||{},j=stripP;if(!j)return;
+  if(d.type==='p'){if(j.onp)j.onp(d.stage,d.pct|0)}
+  else if(d.type==='done'){stripP=null;j.ok(d)}
+  else if(d.type==='error'){stripP=null;j.err(new Error(d.message||'Ошибка обработки'))}
  };
+ w.onerror=e=>{const j=stripP;if(!j)return;stripP=null;j.err(new Error(e.message||'Ошибка обработки видео'))};
+ stripW=w;return w;
+}
+function stripRun(job,onp){
+ return new Promise((ok,err)=>{
+  if(stripP)return err(new Error('Уже идёт обработка, подожди немного'));
+  stripP={ok,err,onp};
+  try{stripWorker().postMessage(Object.assign({type:'start',api:API,owner},job))}catch(e){stripP=null;err(e)}
+ });
+}
+function markStripped(x,key){
+ bumpVer(key);
+ if(albumCache&&albumCache.folder===folderOf(key)){const it=albumCache.items.find(i=>i.key===key);if(it){it.muted=true;it.silent=true;if(x.size)it.size=x.size}}
+ const wrap=$('#vp'),v=wrap&&wrap.querySelector('video');
+ if(v){try{v.pause()}catch(e){};v.src=mediaUrl(key,false,localStorage.getItem('foto_vq')||'auto');v.load();if(wrap._setLock)wrap._setLock(true)}
+ if(cur.view==='file')$('#fMeta').textContent='Видео'+(x.size?', '+size(x.size):'');
+}
+async function stripAudio(x,key,btn){
+ if(btn.disabled||stripP)return;
+ let m=null;
+ try{m=await api('/api/meta?key='+enc(key))}catch(e){}
+ const label=(m&&m.label)||x.label||'video';
+ const local=fileCache.get(key)||null;
+ const size0=(m&&m.size)||x.size||(local&&local.size)||0;
+ const ok=await askConfirm('Убрать звук навсегда?',
+  (local?'Видео уже в браузере — звук вырежется сразу. ':'Видео скачается в браузер'+(size0?' ('+size(size0)+')':'')+' и загрузится обратно уже без звука. ')+
+  'Дорожка удаляется из самого файла, поэтому и в скачанном видео звука не будет. Видео не перекодируется — качество не меняется. Вернуть звук обратно нельзя.',
+  'Убрать звук');
+ if(!ok)return;
+ btn.disabled=true;btn.textContent='Обработка…';
+ try{
+  const res=await stripRun({key,blob:local,url:local?null:API+'/m/'+key.split('/').map(enc).join('/')+'?cb='+Date.now(),name:label,size:size0||1},(stage,pct)=>{
+   if(stage==='open')status('Читаю видео…');
+   else if(stage==='work')status('Готовлю файл без звука: '+pct+'%');
+   else status('Загружаю без звука: '+pct+'%');
+  });
+  await api('/api/file/mute',{method:'POST',body:{key,muted:true,real:true}}).catch(()=>{});
+  x.muted=true;x.silent=true;
+  if(res&&res.size)x.size=res.size;
+  markStripped(x,key);
+  toast(res&&res.already?'В этом видео и так не было звука':'Звук убран: файл и скачивание теперь без звука');
+ }catch(e){
+  console.error(e);
+  status('Не удалось убрать звук: '+((e&&e.message)||'ошибка'),1);
+ }finally{
+  btn.disabled=false;btn.textContent='Убрать звук';
+  if(!$('#muteBox').hidden)setupMuteBox(x,key);
+ }
 }
 
 function initPlayer(wrap,curKey){
@@ -834,6 +1030,7 @@ async function upload(){
    let thumb=false;
    const tb=await tp;
    if(tb&&!sig.aborted){try{await uploadFile(key+'@t',tb,'image/jpeg','',()=>{},sig);thumb=true}catch(e){}}
+   if(s.type==='video')keepLocal(key,f);
    results[i]={key,label:f.name.slice(0,200),type:s.type,size:f.size,muted:false,thumb};
   }catch(e){
    if(!sig.aborted){fails++;console.error(e);status('Ошибка: '+e.message,1)}
@@ -882,19 +1079,23 @@ ttl.onblur=()=>{const t=ttl.textContent.trim().slice(0,100);if(!cur.album)return
 
 const pick=()=>$('#file').click();
 const tgt=()=>cur.view==='album'?cur.album:null;
+const lockedAlbum=()=>cur.view==='album'&&!!cur.album&&!isAlbumOwner(cur.album);
 $('#upBtn').onclick=pick;
 $('#drop').onclick=pick;
 $('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
 $('#file').onchange=e=>{stageFiles([...e.target.files],tgt());e.target.value=''};
 let dc=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
-addEventListener('dragenter',e=>{if(hasFiles(e)){e.preventDefault();dc++;$('#veil').hidden=false}});
+addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();if(lockedAlbum())return;dc++;$('#veil').hidden=false});
 addEventListener('dragleave',e=>{if(hasFiles(e)&&--dc<=0){dc=0;$('#veil').hidden=true}});
 addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
-addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;$('#veil').hidden=true;stageFiles([...e.dataTransfer.files],tgt())});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;$('#veil').hidden=true;if(lockedAlbum()){status('Добавлять файлы может только создатель альбома',1);return}stageFiles([...e.dataTransfer.files],tgt())});
 addEventListener('paste',e=>{
  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
  const fs=[...(e.clipboardData?.items||[])].map(i=>i.kind==='file'?i.getAsFile():null).filter(Boolean);
- if(fs.length){e.preventDefault();stageFiles(fs.map((f,i)=>f.name?f:new File([f],'screenshot-'+Date.now()+'-'+i+'.'+(f.type.split('/')[1]||'png'),{type:f.type})),tgt())}
+ if(!fs.length)return;
+ e.preventDefault();
+ if(lockedAlbum()){status('Добавлять файлы может только создатель альбома',1);return}
+ stageFiles(fs.map((f,i)=>f.name?f:new File([f],'screenshot-'+Date.now()+'-'+i+'.'+(f.type.split('/')[1]||'png'),{type:f.type})),tgt())
 });
 
 function applyPrefs(){
