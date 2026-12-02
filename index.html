@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Фото</title>
@@ -514,8 +515,8 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <input id="file" type="file" hidden multiple accept="image/*,video/*,audio/*">
 
 <script type="text/js-worker" id="stripSrc">
-const PART=8*1024*1024, CONC=3, MAX_WEBM=400*1024*1024;
-const CDN=['__MB__','https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5'];
+const PART=8*1024*1024, CONC=3, MAX_WEBM=(/Android|iPhone|iPad|Mobile/i.test((self.navigator&&navigator.userAgent)||''))?150*1024*1024:400*1024*1024;
+const CDN=['__MB__'];
 let MB=null;
 async function lib(){
  if(MB)return MB;
@@ -620,7 +621,7 @@ async function run(job){
   if(!at&&!ed){post({type:'done',already:true});return}
   const codec=vt.codec;
   const webm=codec==='vp8'||codec==='vp9'||codec==='av1';
-  if(webm&&est>MAX_WEBM)throw new Error('WebM больше 400 МБ пока нельзя обработать в браузере');
+  if(webm&&est>MAX_WEBM)throw new Error('Этот WebM слишком большой для обработки в браузере');
   const format=webm?new mb.WebMOutputFormat():new mb.Mp4OutputFormat({fastStart:false});
   const frac=ed&&ed.dur>0&&ed.trim?Math.min(1,Math.max(.02,(ed.end-ed.start)/ed.dur)):1;
   const estOut=Math.max(1,Math.round(est*frac));
@@ -1120,7 +1121,7 @@ async function stripAudio(x,key,btn){
 let mbMain=null;
 async function mbLib(){
  if(mbMain)return mbMain;
- for(const u of [MB_LOCAL,'https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5']){
+ for(const u of [MB_LOCAL]){
   try{mbMain=await import(u);return mbMain}catch(e){}
  }
  throw new Error('Не удалось загрузить модуль обработки видео (проверь интернет)');
@@ -1886,7 +1887,7 @@ async function upload(){
  // и перерисовка тоста на каждое из них только тормозит вкладку.
  const show=()=>{const now=Date.now();if(now-showT<160)return;showT=now;prog('Загружаю '+Math.min(finished+1,files.length)+' из '+files.length+': '+Math.min(100,Math.floor(sent/total*100))+'%')};
  const run=async i=>{
-  const s=files[i],f=s.file,ct=mimeOf(f);
+  const s=files[i],f=s.type==='image'?await stripExif(s.file):s.file,ct=mimeOf(f);
   const key=folder+'/'+KIND_CH[s.type]+rnd(7)+'-'+slug(f.name,ct);
   const tp=makeThumb(f,s.type);
   try{
@@ -2045,6 +2046,57 @@ addEventListener('hashchange',route);
 applyPrefs();
 drawSettings();
 route();
+
+// ---- вырезание EXIF (GPS и т.п.) из JPEG; ориентация сохраняется ----
+async function stripExif(file){
+ try{
+  if(file.type!=='image/jpeg'||file.size>60*1024*1024)return file;
+  const b=new Uint8Array(await file.arrayBuffer());
+  if(b[0]!==0xFF||b[1]!==0xD8)return file;
+  let i=2,orient=1,drop=false;const out=[b.subarray(0,2)];
+  while(i+4<=b.length){
+   if(b[i]!==0xFF)break;
+   const m=b[i+1];
+   if(m===0xDA){out.push(b.subarray(i));i=b.length;break}
+   const len=(b[i+2]<<8)|b[i+3],seg=b.subarray(i,i+2+len);
+   if(m===0xE1&&seg[4]===0x45&&seg[5]===0x78){
+    const le=seg[10]===0x49,dv=new DataView(seg.buffer,seg.byteOffset+10,len-8);
+    try{const o0=dv.getUint32(4,le),n=dv.getUint16(o0,le);for(let k=0;k<n;k++){const e=o0+2+k*12;if(dv.getUint16(e,le)===0x112)orient=dv.getUint16(e+8,le)}}catch(e){}
+    drop=true;
+   }else if(m===0xE1||m===0xED){drop=true}else out.push(seg);
+   i+=2+len;
+  }
+  if(!drop)return file;
+  if(orient>1&&orient<=8)out.splice(1,0,new Uint8Array([0xFF,0xE1,0,34,0x45,0x78,0x69,0x66,0,0,0x4D,0x4D,0,0x2A,0,0,0,8,0,1,0x01,0x12,0,3,0,0,0,1,0,orient,0,0,0,0,0,0]));
+  return new File(out,file.name,{type:'image/jpeg',lastModified:file.lastModified});
+ }catch(e){return file}
+}
+// ---- ключ владельца: перенос альбомов на другое устройство ----
+(function(){
+ const box=document.querySelector('#setSnow');if(!box||!box.parentElement)return;
+ box.parentElement.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="keyCopy" type="button">Скопировать ключ владельца</button><button class="btn" id="keyPaste" type="button">Войти по ключу</button></div>');
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#keyCopy')){copy(btoa(unescape(encodeURIComponent(JSON.stringify({o:owner,f:getOwned()})))),'Ключ скопирован. Храни его в секрете');return}
+  if(e.target.closest('#keyPaste')){
+   const v=prompt('Вставь ключ владельца. Текущие права на альбомы будут заменены.');if(!v)return;
+   try{const d=JSON.parse(decodeURIComponent(escape(atob(v.trim()))));
+    if(!/^[A-Za-z0-9_-]{20,128}$/.test(d.o||''))throw 0;
+    localStorage.setItem('foto_owner',d.o);localStorage.setItem(OWNED,JSON.stringify((d.f||[]).filter(x=>typeof x==='string').slice(0,200)));location.reload()}
+   catch(x){toast('Неверный ключ')}
+  }
+ });
+})();
+// ---- доступность ----
+(function(){
+ const fix=r=>{
+  r.querySelectorAll('button:not([aria-label]),a:not([aria-label])').forEach(b=>{if(!b.textContent.trim()){const t=b.getAttribute('title')||(b.querySelector('.tip')||{}).textContent;if(t)b.setAttribute('aria-label',t.trim())}});
+  r.querySelectorAll('img:not([alt])').forEach(i=>i.setAttribute('alt',''));
+ };
+ fix(document);let q=0;
+ new MutationObserver(()=>{if(q)return;q=setTimeout(()=>{q=0;fix(document)},200)}).observe(document.body,{childList:true,subtree:true});
+})();
+// ---- PWA ----
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
