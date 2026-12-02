@@ -698,7 +698,7 @@ const API='https://foto-api.gdfhgdfdgd.workers.dev';
 const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MAX=5*1024**3, PART=8*1024*1024, CONC=6, BIG=64*1024*1024, PAR=3;
+const MAX=5*1024**3, PART=8*1024*1024, CONC=6, BIG=64*1024*1024, PAR=5;
 let cur={view:'home',album:null,fileKey:null}, stage=[], target=null, busy=false, tt, albumCache=null, fresh=null, ctl=null, nav=0;
 let owner=localStorage.getItem('foto_owner')||'';
 if(!owner){owner=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem('foto_owner',owner)}catch(e){}}
@@ -1027,7 +1027,7 @@ async function showFile(ref){
  const vq='auto';
  const src=mediaUrl(key,false,vq,true);
  if(x.type==='image'){st.innerHTML=`<img src="${safe(src)}" alt="${safe(x.label)}">`;initZoom(st);}
- else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${safe(src)}" playsinline webkit-playsinline preload="metadata"${x.thumb?' poster="'+safe(mediaUrl(key+'@t'))+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload" hidden><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
+ else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${safe(src)}" playsinline webkit-playsinline preload="auto"${x.thumb?' poster="'+safe(mediaUrl(key+'@t'))+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload" hidden><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
  else if(x.type==='audio')st.innerHTML=`<audio src="${safe(src)}" controls></audio>`;
  else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${safe(mediaUrl(key,1))}" download>${ic('dl')}Скачать файл</a></div>`;
  if(x.type==='video')initPlayer($('#vp'),key);
@@ -1750,10 +1750,10 @@ function stageFiles(files,t){
  upload();
 }
 
-function putPart(url,blob,sig,onDelta){
+function putPart(url,blob,sig,onDelta,hdr){
  return new Promise((res,rej)=>{
   if(!url)return rej(Object.assign(new Error('Сервер не выдал ссылку на загрузку'),{retry:true}));
-  const x=new XMLHttpRequest();x.open('PUT',url);
+  const x=new XMLHttpRequest();x.open('PUT',url);if(hdr)for(const k in hdr)x.setRequestHeader(k,hdr[k]);
   x.timeout=180000;
   let rep=0,done=false;
   const bad=err=>{if(done)return;done=true;onDelta(-rep);rej(err)};
@@ -1770,7 +1770,25 @@ function putPart(url,blob,sig,onDelta){
   x.send(blob);
  });
 }
+let SINGLE_OFF=false;
 async function uploadFile(key,file,ct,name,onBytes,sig){
+ if(file.size<=PART&&!SINGLE_OFF){
+  const url=API+'/api/upload/put?key='+enc(key)+'&ct='+enc(ct)+'&name='+enc(name||'');
+  for(let tries=0;;tries++){
+   try{await putPart(url,file,sig,onBytes,{'x-owner':owner});return}
+   catch(e){
+    if(sig?.aborted||(e&&e.name==='AbortError'))throw e;
+    const st=e&&e.status;
+    if(st===404||st===405){SINGLE_OFF=true;break}
+    const retryable=e?.retry===true||!st||st===408||st===429||st>=500;
+    if(!retryable||tries>=3)throw e;
+    await sleep(500*(tries+1)+Math.floor(Math.random()*300));
+   }
+  }
+ }
+ return uploadMulti(key,file,ct,name,onBytes,sig);
+}
+async function uploadMulti(key,file,ct,name,onBytes,sig){
  const c=await api('/api/upload/create',{method:'POST',body:{key,contentType:ct,size:file.size,name},signal:sig});
  const n=Math.max(1,Math.ceil(file.size/PART)),parts=new Array(n);let next=0;
  // Ссылки на части подписываем пакетами: один запрос к Worker на 32 части вместо
@@ -1891,10 +1909,9 @@ async function upload(){
   const key=folder+'/'+KIND_CH[s.type]+rnd(7)+'-'+slug(f.name,ct);
   const tp=makeThumb(f,s.type);
   try{
-   await uploadFile(key,f,ct,f.name.slice(0,200),d=>{sent+=d;show()},sig);
-   let thumb=false;
-   const tb=await tp;
-   if(tb&&!sig.aborted){try{await uploadFile(key+'@t',tb,'image/jpeg','',()=>{},sig);thumb=true}catch(e){}}
+   const thumbJob=tp.then(async tb=>{if(!tb||sig.aborted)return false;try{await uploadFile(key+'@t',tb,'image/jpeg','',()=>{},sig);return true}catch(e){return false}}).catch(()=>false);
+    await uploadFile(key,f,ct,f.name.slice(0,200),d=>{sent+=d;show()},sig);
+    const thumb=await thumbJob;
    if(s.type==='video')keepLocal(key,f);
    results[i]={key,label:f.name.slice(0,200),type:s.type,size:f.size,muted:false,thumb};
   }catch(e){
