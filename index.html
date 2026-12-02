@@ -45,7 +45,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 
 .view{max-width:1200px;margin:0 auto;padding:44px 24px 90px;position:relative;z-index:2}
 .view:not([hidden]){animation:rise .55s var(--e) both}
-     .home{max-width:780px;margin:7vh auto 0}
+.home{max-width:780px;margin:7vh auto 0}
 h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacing:-.035em;margin:0 0 18px;animation:rise .8s var(--e) both}
 .sub{margin:0;color:var(--mut);font-size:16px;animation:rise .8s .1s var(--e) both}
 
@@ -152,7 +152,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .vp-speed-menu button.on{background:#fff;color:#000}
 .vp-quality-wrap{position:relative}
 .vp-quality-menu{position:absolute;bottom:calc(100% + 8px);right:0;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:rgba(20,20,20,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);min-width:76px;z-index:5}
-.vp-quality-menu.open{display:flex}
+.vp-quality-wrap.open .vp-quality-menu{display:flex}
 .vp-quality-menu button{border:0;background:none;color:#fff;font:600 12px/1 Manrope,sans-serif;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
 .vp-quality-menu button:hover{background:rgba(255,255,255,.12)}
 .vp-quality-menu button.on{background:#fff;color:#000}
@@ -327,7 +327,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  </div>
 </header>
 
-     <main class="view" id="vHome" hidden>
+<main class="view" id="vHome" hidden>
 <div class="homeCols">
  <aside class="news" aria-label="Список обновлений">
   <div class="nh"><h2>Обновления</h2><p>сегодня</p></div>
@@ -394,7 +394,7 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 <input id="file" type="file" hidden multiple accept="image/*,video/*,audio/*">
 
 <script type="text/js-worker" id="stripSrc">
-const PART=16*1024*1024, CONC=3, MAX_WEBM=400*1024*1024;
+const PART=8*1024*1024, CONC=3, MAX_WEBM=400*1024*1024;
 const CDN=['https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://unpkg.com/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs','https://esm.sh/mediabunny@1.66.5'];
 let MB=null;
 async function lib(){
@@ -498,7 +498,7 @@ async function run(job){
    const n=Math.max(1,Math.ceil(buf.length/PART)),res=new Array(n);
    let idx=0;
    const worker=async()=>{while(idx<n){const i=idx++;res[i]={partNumber:i+1,etag:await putPart(i+1,buf.subarray(i*PART,Math.min(buf.length,(i+1)*PART)))}}};
-   await Promise.all(Array.from({length:Math.min(4,n)},worker));
+   await Promise.all(Array.from({length:Math.min(3,n)},worker));
    parts=res;
   }else{
    const sink=makeSink(putPart);
@@ -526,7 +526,7 @@ const API='https://foto-api.gdfhgdfdgd.workers.dev';
 const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MAX=5*1024**3, PART=16*1024*1024, CONC=6, BIG=64*1024*1024, PAR=3;
+const MAX=5*1024**3, PART=8*1024*1024, CONC=3, BIG=64*1024*1024, PAR=2;
 let cur={view:'home',album:null,fileKey:null}, stage=[], target=null, busy=false, tt, albumCache=null, fresh=null, ctl=null, nav=0;
 let owner=localStorage.getItem('foto_owner')||'';
 if(!owner){owner=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem('foto_owner',owner)}catch(e){}}
@@ -560,7 +560,7 @@ function kindOf(name='',mime=''){
 }
 const mimeOf=f=>{const t=f.type||'';if(/^(image|video|audio)\//.test(t))return t;return MIMES[extOf(f.name)]||''};
 const slug=(n,mime)=>{
- let s=n.toLowerCase().replace(/[^a-z0-9._-]+/g,'_').replace(/^[_-]+/,'').slice(-60);
+ let s=n.toLowerCase().replace(/[^a-z0-9._-]+/g,'_').replace(/^[_-]+/,'').slice(-64);
  if(!s||s[0]==='.')s='file'+s;
  if(!/\.[a-z0-9]{2,5}$/.test(s))s+='.'+((mime.split('/')[1]||'bin').replace(/[^a-z0-9]/g,'').slice(0,4)||'bin');
  return s;
@@ -687,7 +687,7 @@ async function api(path,o={}){
  try{
   const r=await fetch(API+path,{method:o.method||'GET',headers,body,signal:ac.signal});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok){const e=new Error(d.error||'Ошибка '+r.status);e.status=r.status;throw e}
+  if(!r.ok){const e=new Error(d.error||('Ошибка '+r.status));e.status=r.status;throw e}
   return d;
  }catch(e){
   if(e&&e.name==='AbortError'&&!(o.signal&&o.signal.aborted)){const x=new Error('Сервер долго не отвечает');x.status=0;throw x}
@@ -848,7 +848,7 @@ async function showFile(ref){
  const vq=x.type==='video'?(localStorage.getItem('foto_vq')||'auto'):'auto';
  const src=mediaUrl(key,false,vq);
  if(x.type==='image')st.innerHTML=`<img src="${safe(src)}" alt="${safe(x.label)}">`;
- else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${safe(src)}" playsinline preload="auto"${x.thumb?' poster="'+safe(mediaUrl(key+'@t'))+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload" hidden><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
+ else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${safe(src)}" playsinline preload="metadata"${x.thumb?' poster="'+safe(mediaUrl(key+'@t'))+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload" hidden><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
  else if(x.type==='audio')st.innerHTML=`<audio src="${safe(src)}" controls></audio>`;
  else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${safe(mediaUrl(key,1))}" download>${ic('dl')}Скачать файл</a></div>`;
  if(x.type==='video')initPlayer($('#vp'),key);
@@ -946,26 +946,36 @@ function initPlayer(wrap,curKey){
   speedWrap=wrap.querySelector('.vp-speed-wrap'),speedMenu=wrap.querySelector('.vp-speed-menu'),
   qualityBtn=wrap.querySelector('.vp-quality'),qualityMenu=wrap.querySelector('.vp-quality-menu');
  const vload=wrap.querySelector('#vload'),vloadT=wrap.querySelector('#vloadT');
- let wd=0,wdTries=0;
- const hideLoad=()=>{clearTimeout(wd);wdTries=0;wrap.classList.remove('loading');if(vload){vload.hidden=true;vload.style.pointerEvents='none'}};
- const failLoad=()=>{clearTimeout(wd);wrap.classList.remove('loading');if(!vload)return;if(vloadT)vloadT.textContent='Видео не загрузилось. Нажми, чтобы попробовать снова';vload.hidden=false;vload.style.pointerEvents='auto'};
+ let wd=0,wdTries=0,bufTimer=0;
+ const hideLoad=()=>{clearTimeout(wd);clearTimeout(bufTimer);wdTries=0;wrap.classList.remove('loading');if(vload){vload.hidden=true;vload.style.pointerEvents='none'}};
+ const failLoad=()=>{clearTimeout(wd);clearTimeout(bufTimer);wrap.classList.remove('loading');if(!vload)return;if(vloadT)vloadT.textContent='Видео не загрузилось. Нажми, чтобы попробовать снова';vload.hidden=false;vload.style.pointerEvents='auto'};
  const armWd=()=>{
   clearTimeout(wd);
   wd=setTimeout(()=>{
    if(!wrap.isConnected)return;
-   if(v.readyState>=3||(!v.paused&&v.readyState>=2)){hideLoad();return}
-   if(wdTries++<2){try{const t=v.currentTime||0;v.load();if(t)v.currentTime=t;if(!v.paused)v.play().catch(()=>{})}catch(e){}armWd()}
-   else failLoad();
-  },9000);
+   if(v.readyState>=3||v.paused){hideLoad();return}
+   if(wdTries++<1){
+    try{
+     const t=v.currentTime||0;
+     v.load();
+     if(t>0)v.addEventListener('loadedmetadata',function once(){v.removeEventListener('loadedmetadata',once);try{v.currentTime=t}catch(_){};if(!v.paused)v.play().catch(()=>{})},{once:true});
+    }catch(e){}
+    armWd();
+   }else failLoad();
+  },14000);
  };
  const loadMsg=t=>{
   if(!t){hideLoad();return}
-  wrap.classList.add('loading');
-  if(vloadT)vloadT.textContent=t;
-  if(vload){vload.hidden=false;vload.style.pointerEvents='none'}
-  armWd();
+  clearTimeout(bufTimer);
+  bufTimer=setTimeout(()=>{
+   if(v.paused||v.readyState>=3||!wrap.isConnected)return;
+   wrap.classList.add('loading');
+   if(vloadT)vloadT.textContent=t;
+   if(vload){vload.hidden=false;vload.style.pointerEvents='none'}
+   armWd();
+  },450);
  };
- if(vload)vload.onclick=()=>{wdTries=0;loadMsg('Загружаю видео…');try{v.load();v.play().catch(()=>{})}catch(e){}};
+ if(vload)vload.onclick=()=>{wdTries=0;clearTimeout(bufTimer);wrap.classList.add('loading');if(vloadT)vloadT.textContent='Загружаю видео…';if(vload)vload.hidden=false;armWd();try{v.load();v.play().catch(()=>{})}catch(e){}};
  ['loadeddata','canplay','canplaythrough','playing','ended','pause','seeked'].forEach(ev=>v.addEventListener(ev,hideLoad));
  v.addEventListener('loadedmetadata',()=>wrap.classList.add('ready'));
  v.addEventListener('waiting',()=>{if(!v.paused&&v.readyState<3)loadMsg('Буферизация…')});
@@ -1002,7 +1012,7 @@ function initPlayer(wrap,curKey){
   if(typeof v.fastSeek==='function'){try{v.fastSeek(t)}catch(_){v.currentTime=t}} else v.currentTime=t;
   renderTime();
  };
- const toggle=()=>{if(v.paused){if(v.readyState<3)loadMsg('Загружаю видео…');v.play().catch(()=>{})}else v.pause()};
+ const toggle=()=>{if(v.paused){if(v.readyState<2)loadMsg('Загружаю видео…');v.play().catch(()=>{})}else v.pause()};
  play.onclick=big.onclick=toggle;
  v.onclick=e=>{if(e.target===v)toggle()};
  v.ondblclick=()=>{fs.click()};
@@ -1049,7 +1059,7 @@ function initPlayer(wrap,curKey){
   try{
    if(isFs()){await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);return}
    if(wrap.requestFullscreen)await wrap.requestFullscreen();
-   else if(wrap.webkitRequestFullscreen)wrap.webkitRequestFullscreen();
+   else if(wrap.webkitRequestFullscreen)await wrap.webkitRequestFullscreen();
    else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
    else if(v.requestFullscreen)await v.requestFullscreen();
   }catch(e){try{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch(_){}}
@@ -1140,7 +1150,7 @@ async function makeThumb(file,kind){
    src=bmp;w=bmp.width;h=bmp.height;cleanup=()=>{if(bmp.close)bmp.close()};
   }else if(kind==='video'){
    const url=URL.createObjectURL(file);cleanup=()=>URL.revokeObjectURL(url);
-   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=url;
    await wait(v,'loadeddata');
    const seeked=wait(v,'seeked');
    v.currentTime=Math.min(1,(v.duration||1)/10);
