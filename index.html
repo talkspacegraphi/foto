@@ -2096,21 +2096,6 @@ async function stripExif(file){
   return new File(out,file.name,{type:'image/jpeg',lastModified:file.lastModified});
  }catch(e){return file}
 }
-// ---- ключ владельца: перенос альбомов на другое устройство ----
-(function(){
- const box=document.querySelector('#setSnow');if(!box||!box.parentElement)return;
- box.parentElement.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="keyCopy" type="button">Скопировать ключ владельца</button><button class="btn" id="keyPaste" type="button">Войти по ключу</button></div>');
- document.addEventListener('click',e=>{
-  if(e.target.closest('#keyCopy')){copy(btoa(unescape(encodeURIComponent(JSON.stringify({o:owner,f:getOwned()})))),'Ключ скопирован. Храни его в секрете');return}
-  if(e.target.closest('#keyPaste')){
-   const v=prompt('Вставь ключ владельца. Текущие права на альбомы будут заменены.');if(!v)return;
-   try{const d=JSON.parse(decodeURIComponent(escape(atob(v.trim()))));
-    if(!/^[A-Za-z0-9_-]{20,128}$/.test(d.o||''))throw 0;
-    localStorage.setItem('foto_owner',d.o);localStorage.setItem(OWNED,JSON.stringify((d.f||[]).filter(x=>typeof x==='string').slice(0,200)));location.reload()}
-   catch(x){toast('Неверный ключ')}
-  }
- });
-})();
 // ---- доступность ----
 (function(){
  const fix=r=>{
@@ -2135,13 +2120,6 @@ async function shrinkPhoto(file){
   return new File([blob],file.name,{type:'image/jpeg',lastModified:file.lastModified});
  }catch(e){return file}
 }
-(function(){
- const a=document.querySelector('#keyCopy');if(!a)return;
- a.insertAdjacentHTML('afterend','<button class="btn" id="keepBtn" type="button"></button>');
- const b=document.querySelector('#keepBtn');
- const draw=()=>{b.textContent='Сжимать большие фото: '+(localStorage.getItem(KEEP)==='1'?'выкл':'вкл')};
- draw();b.onclick=()=>{try{localStorage.setItem(KEEP,localStorage.getItem(KEEP)==='1'?'0':'1')}catch(e){}draw()};
-})();
 // ---- mp4: перенос moov в начало (быстрый старт видео), без перекодирования ----
 const IS_MOBILE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 async function needsFaststart(file){
