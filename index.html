@@ -536,7 +536,7 @@ const API='https://foto-api.gdfhgdfdgd.workers.dev';
 const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MAX=5*1024**3, PART=8*1024*1024, CONC=4, BIG=64*1024*1024, PAR=3;
+const MAX=5*1024**3, PART=8*1024*1024, CONC=6, BIG=64*1024*1024, PAR=3;
 let cur={view:'home',album:null,fileKey:null}, stage=[], target=null, busy=false, tt, albumCache=null, fresh=null, ctl=null, nav=0;
 let owner=localStorage.getItem('foto_owner')||'';
 if(!owner){owner=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem('foto_owner',owner)}catch(e){}}
@@ -1138,15 +1138,63 @@ function putPart(url,blob,sig,onDelta){
 async function uploadFile(key,file,ct,name,onBytes,sig){
  const c=await api('/api/upload/create',{method:'POST',body:{key,contentType:ct,size:file.size,name},signal:sig});
  const n=Math.max(1,Math.ceil(file.size/PART)),parts=new Array(n);let next=0;
+ // Ссылки на части подписываем пакетами: один запрос к Worker на 32 части вместо
+ // запроса на каждую. Это убирает ожидание Worker'а перед каждым PUT в B2 —
+ // на файле 2 ГБ вместо 256 запросов уходит 8.
+ const BATCH=32,urls=new Array(n),batchP=new Array(Math.ceil(n/BATCH));
+ let batchOk=true;
+ const signBatch=async b=>{
+  const start=b*BATCH,end=Math.min(n,start+BATCH),nums=[];
+  for(let j=start;j<end;j++)nums.push(j+1);
+  for(let tries=0;;tries++){
+   try{
+    let list=null;
+    if(batchOk){
+     try{
+      const r=await api('/api/upload/sign',{method:'POST',body:{key,uploadId:c.uploadId,n:nums},signal:sig,timeout:60000});
+      if(r&&Array.isArray(r.urls))list=r.urls;
+      else if(r&&r.url&&nums.length===1)list=[{n:nums[0],url:r.url}];
+     }catch(e){
+      // Старый Worker не понимает массив — переходим на подпись по одной.
+      if(sig?.aborted||(e&&e.name==='AbortError'))throw e;
+      if(e&&e.status===400&&batchOk){batchOk=false}else throw e;
+     }
+    }
+    if(!list){
+     list=[];
+     for(const num of nums){
+      const r=await api('/api/upload/sign',{method:'POST',body:{key,uploadId:c.uploadId,n:num},signal:sig,timeout:60000});
+      if(!r||!r.url)throw Object.assign(new Error('Сервер не выдал ссылку на часть '+num),{retry:true});
+      list.push({n:num,url:r.url});
+     }
+    }
+    for(const it of list){const k=Number(it&&it.n);if(k>=1&&k<=n&&it.url)urls[k-1]=it.url}
+    for(const num of nums)if(!urls[num-1])throw Object.assign(new Error('Сервер не выдал ссылку на часть '+num),{retry:true});
+    return;
+   }catch(e){
+    if(sig?.aborted||(e&&e.name==='AbortError'))throw e;
+    const st=e&&e.status;
+    const retryable=e?.retry===true||!st||st===408||st===429||st>=500;
+    if(!retryable||tries>=5)throw e;
+    await sleep(Math.min(4000,600*(tries+1))+Math.floor(Math.random()*400));
+   }
+  }
+ };
+ const getUrl=async i=>{
+  const b=Math.floor(i/BATCH);
+  if(!batchP[b])batchP[b]=signBatch(b);
+  await batchP[b];
+  return urls[i];
+ };
  const worker=async()=>{
   while(next<n){
    const i=next++,chunk=file.slice(i*PART,Math.min(file.size,(i+1)*PART));
    let etag,tries=0;
    for(;;){
     try{
-     const su=await api('/api/upload/sign',{method:'POST',body:{key,uploadId:c.uploadId,n:i+1},signal:sig});
-     if(!su||!su.url)throw Object.assign(new Error('Сервер не выдал ссылку на часть '+(i+1)),{retry:true});
-     etag=await putPart(su.url,chunk,sig,onBytes);
+     const url=await getUrl(i);
+     if(!url)throw Object.assign(new Error('Сервер не выдал ссылку на часть '+(i+1)),{retry:true});
+     etag=await putPart(url,chunk,sig,onBytes);
      if(!etag)throw new Error('Хранилище не подтвердило часть '+(i+1));
      break;
     }catch(e){
@@ -1199,8 +1247,10 @@ async function upload(){
  busy=true;ctl=new AbortController();$('#upCancel').hidden=false;
  const sig=ctl.signal,folder=target||newFolder(),files=stage;
  const total=files.reduce((a,s)=>a+s.file.size,0)||1;
- const results=new Array(files.length);let fails=0,sent=0,finished=0;
- const show=()=>prog('Загружаю '+Math.min(finished+1,files.length)+' из '+files.length+': '+Math.min(100,Math.floor(sent/total*100))+'%');
+ const results=new Array(files.length);let fails=0,sent=0,finished=0,showT=0;
+ // Прогресс обновляем не чаще ~6 раз в секунду: события XHR летят очень часто,
+ // и перерисовка тоста на каждое из них только тормозит вкладку.
+ const show=()=>{const now=Date.now();if(now-showT<160)return;showT=now;prog('Загружаю '+Math.min(finished+1,files.length)+' из '+files.length+': '+Math.min(100,Math.floor(sent/total*100))+'%')};
  const run=async i=>{
   const s=files[i],f=s.file,ct=mimeOf(f);
   const key=folder+'/'+KIND_CH[s.type]+rnd(7)+'-'+slug(f.name,ct);
