@@ -173,10 +173,10 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .mutebox .mbx b{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
 .mutebox .hint{margin:0;color:var(--mut);font-size:12px;line-height:1.35}
 .mutebox .btn{margin-left:auto}
-.homeCols{display:grid;grid-template-columns:minmax(248px,308px) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
+.homeCols{display:grid;grid-template-columns:minmax(250px,36%) minmax(0,1fr);gap:clamp(14px,2.4vw,26px);align-items:start}
 .homeCols .home{max-width:none;margin:0}
 .homeCols h1{font-size:clamp(34px,5.2vw,58px)}
-.news{position:sticky;top:78px;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.news{position:sticky;top:78px;margin-left:calc(-1 * min(160px, max(0px, (100vw - 1200px) / 2)));max-height:calc(100vh - 98px);overflow:auto;scrollbar-width:thin;padding:16px 20px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
 .news .nh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 .news h2{margin:0;font:800 17px/1.2 Unbounded,Manrope,sans-serif;letter-spacing:-.01em}
 .news .nh p{margin:0;color:var(--mut);font:700 10px/1 Unbounded,Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase}
@@ -185,8 +185,20 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 .news li::before{content:'';position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;background:var(--fg);opacity:.45}
 .news li b{display:block;font-size:13.5px;font-weight:800;line-height:1.35}
 .news li span{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:2px}
-@media (max-width:880px){.homeCols{grid-template-columns:1fr}.news{position:static;order:2}.homeCols .home{order:1}}
+@media (max-width:640px){.homeCols{grid-template-columns:1fr}.news{position:static;order:2;margin-left:0;max-height:none}.homeCols .home{order:1}}
 .ibtn:disabled{opacity:.35;pointer-events:none}
+.ibtn.danger:hover{color:#ff6b6b;border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.08)}
+.sk{position:relative;overflow:hidden;background:var(--seg)}
+.sk::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(127,127,127,.2),transparent);animation:skm 1.3s ease-in-out infinite}
+.skl{display:inline-block;height:1em;vertical-align:middle;border-radius:8px;max-width:100%}
+.card.sk{animation:none;transform:none!important;cursor:default}
+.card:not(.ok)::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(100deg,transparent 30%,rgba(127,127,127,.16) 50%,transparent 70%);background-size:250% 100%;animation:skbg 1.3s linear infinite}
+.card>img,.card>video{position:relative;z-index:1}
+.vp:not(.ready){aspect-ratio:16/9;background:#0c0c0c}
+.vp:not(.ready)::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:250% 100%;animation:skbg 1.3s linear infinite}
+.vp:not(.ready) video{position:absolute;inset:0;height:100%;object-fit:contain}
+@keyframes skm{to{transform:translateX(100%)}}
+@keyframes skbg{from{background-position:150% 0}to{background-position:-100% 0}}
 .btn.dng{background:#ff4d4d;border-color:#ff4d4d;color:#fff}
 .btn.dng:hover{filter:brightness(.92)}
 .sf{justify-content:flex-end}
@@ -320,17 +332,15 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
  <aside class="news" aria-label="Список обновлений">
   <div class="nh"><h2>Обновления</h2><p>сегодня</p></div>
   <ol>
-   <li><b>Исправлено «Убрать звук»</b><span>Загрузка без звука больше не падает с ошибкой: файл собирается в хранилище целиком.</span></li>
-<li><b>Понятная загрузка видео</b><span>Пока видео открывается и на паузах буферизации видно «Загружаю видео…» / «Буферизация…».</span></li>
-<li><b>Плеер не зависает</b><span>Если видео не загрузилось, на экране кнопка «нажми, чтобы повторить» — страницу перезапускать не надо.</span></li>
-<li><b>Звук реально вырезается</b><span>«Убрать звук» удаляет дорожку из самого файла и перезаливает его. Скачанное видео тоже без звука.</span></li>
-   <li><b>Видео стартует быстрее</b><span>Плеер грузит первые секунды сразу, кадр-превью появляется мгновенно, лишние запросы качества убраны.</span></li>
-   <li><b>Загрузка только в своих альбомах</b><span>В чужих альбомах кнопка «+» скрыта, перетаскивание и вставка отключены.</span></li>
-   <li><b>Честный статус звука</b><span>«Звука нет» показывается, только если дорожки в файле действительно нет.</span></li>
-   <li><b>Сброс кэша после замены</b><span>После перезаписи файла не отдаётся старая версия из кэша.</span></li>
-   <li><b>Обрывки загрузок в B2</b><span>Незавершённые загрузки теперь отменяются через 1 день.</span></li>
-   <li><b>Очистка списка альбомов</b><span>В «Моих альбомах» появилась кнопка «Очистить» — убирает список на этом устройстве.</span></li>
-  </ol>
+    <li><b>Удаление альбома</b><span>У владельца в альбоме появилась кнопка с корзиной: удаляет альбом целиком вместе с файлами.</span></li>
+    <li><b>Автоудаление через 14 дней</b><span>Альбомы, которые никто не открывал и в которые не загружали файлы, удаляются сами.</span></li>
+    <li><b>Скелетоны вместо пустоты</b><span>Пока грузятся альбом, видео и превью, на их месте мерцают заглушки.</span></li>
+    <li><b>Видео больше не виснет на загрузке</b><span>«Загружаю видео…» появляется только после нажатия на воспроизведение, а при зависании плеер сам пробует ещё раз.</span></li>
+    <li><b>Звук реально вырезается</b><span>«Убрать звук» удаляет дорожку из самого файла и перезаливает его. Скачанное видео тоже без звука.</span></li>
+    <li><b>Проверка прав и защита</b><span>Чужой альбом нельзя перехватить, а загрузка ограничена по размеру. В чужих альбомах кнопка «+» скрыта.</span></li>
+    <li><b>Видео стартует быстрее</b><span>Кадр-превью появляется сразу, лишние запросы качества убраны.</span></li>
+    <li><b>Очистка списка альбомов</b><span>В «Моих альбомах» есть кнопка «Очистить» — убирает список на этом устройстве.</span></li>
+   </ol>
  </aside>
  <section class="home">
   <h1>Фото и видео<br>одной ссылкой</h1>
@@ -517,7 +527,7 @@ const $=s=>document.querySelector(s), enc=encodeURIComponent;
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAX=5*1024**3, PART=16*1024*1024, CONC=6, BIG=64*1024*1024, PAR=3;
-let cur={view:'home',album:null,fileKey:null}, stage=[], target=null, busy=false, tt, albumCache=null, fresh=null, ctl=null;
+let cur={view:'home',album:null,fileKey:null}, stage=[], target=null, busy=false, tt, albumCache=null, fresh=null, ctl=null, nav=0;
 let owner=localStorage.getItem('foto_owner')||'';
 if(!owner){owner=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')); try{localStorage.setItem('foto_owner',owner)}catch(e){}}
 const OWNED='foto_owned';
@@ -613,7 +623,7 @@ const renderRecent=()=>{
   const title=safe(a.title||parseFolder(a.folder).title||'Альбом');
   const date=a.updatedAt?new Date(a.updatedAt).toLocaleDateString('ru',{day:'numeric',month:'long'}):'';
   const href=albumLink(a.folder);
-  return `<div class="recent-item" data-folder="${safe(a.folder)}"><a class="recent-ic" href="${href}" aria-label="Открыть альбом"><svg class="i"><use href="#i-album"/></svg></a><a class="recent-body" href="${href}"><b>${title}</b><span>${safe(date)}</span></a><div class="recent-actions"><button class="recent-del" data-rm-folder="${safe(a.folder)}" aria-label="Убрать из списка"><svg class="i"><use href="#i-x"/></svg></button></div></div>`;
+  return `<div class="recent-item" data-folder="${safe(a.folder)}"><a class="recent-ic" href="${safe(href)}" aria-label="Открыть альбом"><svg class="i"><use href="#i-album"/></svg></a><a class="recent-body" href="${safe(href)}"><b>${title}</b><span>${safe(date)}</span></a><div class="recent-actions"><button class="recent-del" data-rm-folder="${safe(a.folder)}" aria-label="Убрать из списка"><svg class="i"><use href="#i-x"/></svg></button></div></div>`;
  }).join('');
  list.querySelectorAll('[data-rm-folder]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();removeAlbumEntry(b.dataset.rmFolder);renderRecent()});
 };
@@ -671,16 +681,36 @@ async function delFile(key,label){
 async function api(path,o={}){
  const headers={'x-owner':owner};let body=o.body;
  if(o.body!==undefined){headers['content-type']='application/json';body=JSON.stringify(o.body)}
- const r=await fetch(API+path,{method:o.method||'GET',headers,body,signal:o.signal});
- const d=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error(d.error||'Ошибка '+r.status);e.status=r.status;throw e}
- return d;
+ const ac=new AbortController(),ms=o.timeout===undefined?25000:o.timeout;
+ const tm=ms?setTimeout(()=>ac.abort(),ms):0;
+ if(o.signal){if(o.signal.aborted)ac.abort();else o.signal.addEventListener('abort',()=>ac.abort(),{once:true})}
+ try{
+  const r=await fetch(API+path,{method:o.method||'GET',headers,body,signal:ac.signal});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error||'Ошибка '+r.status);e.status=r.status;throw e}
+  return d;
+ }catch(e){
+  if(e&&e.name==='AbortError'&&!(o.signal&&o.signal.aborted)){const x=new Error('Сервер долго не отвечает');x.status=0;throw x}
+  throw e;
+ }finally{clearTimeout(tm)}
 }
+const vio='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const v=e.target;vio.unobserve(v);if(v.dataset.src){v.preload='metadata';v.src=v.dataset.src;delete v.dataset.src}}},{rootMargin:'300px'}):null;
+function lazyVideos(root){root.querySelectorAll('video[data-src]').forEach(v=>{if(vio)vio.observe(v);else{v.src=v.dataset.src;delete v.dataset.src}})}
+function freeGrid(){
+ const g=$('#aGrid');if(!g)return;
+ g.querySelectorAll('video').forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});
+ g.innerHTML='';
+}
+const skCards=n=>Array.from({length:n},()=>'<div class="card sk ok" aria-hidden="true"></div>').join('');
+const markOk=e=>{const t=e.target;if(t&&t.closest){const c=t.closest('.card');if(c)c.classList.add('ok')}};
+document.addEventListener('load',markOk,true);
+document.addEventListener('error',markOk,true);
+document.addEventListener('loadeddata',markOk,true);
 
 function mediaHTML(x){
  const th=x.thumb?mediaUrl(x.key+'@t'):'';
- if(x.type==='image')return`<img src="${th||mediaUrl(x.key)}" alt="" loading="lazy" decoding="async">`;
- if(x.type==='video')return(th?`<img src="${th}" alt="" loading="lazy" decoding="async">`:`<video src="${mediaUrl(x.key)}#t=0.1" muted playsinline preload="metadata"></video>`)+`<span class="play">${ic('play')}</span>`;
+ if(x.type==='image')return`<img src="${safe(th||mediaUrl(x.key))}" alt="" loading="lazy" decoding="async">`;
+ if(x.type==='video')return(th?`<img src="${safe(th)}" alt="" loading="lazy" decoding="async">`:`<video data-src="${safe(mediaUrl(x.key))}#t=0.1" muted playsinline preload="none"></video>`)+`<span class="play">${ic('play')}</span>`;
  return`<div class="aud">${ic('music')}</div>`;
 }
 function fileCard(x,i=0){
@@ -688,14 +718,14 @@ function fileCard(x,i=0){
  const folder=folderOf(x.key);
  const href=fileHref(x.key);
  const del=isAlbumOwner(folder)?`<button class="cbtn" data-del="${safe(x.key)}" data-dlabel="${safe(x.label)}" aria-label="Удалить" title="Удалить">${ic('trash')}</button>`:'';
- return`<article class="card" style="--d:${i}">${mediaHTML(x)}${x.muted?'<span class="tag">без звука</span>':''}
-  <a class="lnk" data-nav href="${href}" aria-label="${safe(x.label)}"></a>
-  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${mediaUrl(x.key,1)}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a>${del}</div>
+ return`<article class="card${x.type==='audio'?' ok':''}" style="--d:${i}">${mediaHTML(x)}${x.muted?'<span class="tag">без звука</span>':''}
+  <a class="lnk" data-nav href="${safe(href)}" aria-label="${safe(x.label)}"></a>
+  <div class="cb"><span class="cn" title="${safe(x.label)}">${safe(disp)}</span><button class="cbtn" data-copy="${safe(pageLink(x.key))}" aria-label="Копировать ссылку" title="Копировать ссылку">${ic('link')}</button><a class="cbtn" href="${safe(mediaUrl(x.key,1))}" download="${safe(x.label)}" aria-label="Скачать" title="Скачать">${ic('dl')}</a>${del}</div>
  </article>`;
 }
 
 const VIEWS={home:'#vHome',album:'#vAlbum',file:'#vFile'};
-function setView(v){for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null,fileKey:null};$('#upBtn').hidden=false;scrollTo(0,0)}
+function setView(v){if(v!=='album')freeGrid();for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;cur={view:v,album:null,fileKey:null};$('#upBtn').hidden=false;scrollTo(0,0)}
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
  const raw=location.hash.slice(1);
@@ -726,41 +756,79 @@ function route(){
  setView('home');document.title='Фото';status('Ссылка повреждена или устарела.',1);renderRecent();
 }
 async function showAlbum(folder){
+ const my=++nav;
  setView('album');cur.album=folder;touchAlbumEntry(folder);const info=parseFolder(folder);
  const own=isAlbumOwner(folder);
  $('#upBtn').hidden=!own;
  ttl.contentEditable=own?'true':'false';ttl.title=own?'Нажми, чтобы переименовать':'';
  const seed=fresh&&fresh.folder===folder?fresh.items:[];fresh=null;
+ const cached=!seed.length&&albumCache&&albumCache.folder===folder?albumCache.items:[];
  document.title=info.title+' — Фото';
  if(document.activeElement!==ttl)ttl.textContent=info.title;
- $('#aMeta').textContent=seed.length?'':'Загружаю…';
  $('#aActs').innerHTML=(own?`<button class="btn" data-open="pick">${ic('plus')}Добавить</button>`:'')
-  +`<button class="ibtn" data-copy="${safe(albumPageLink(folder))}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>`;
+  +`<button class="ibtn" data-copy="${safe(albumPageLink(folder))}" data-msg="Ссылка скопирована" aria-label="Копировать ссылку">${ic('link')}<span class="tip">Копировать ссылку</span></button>`
+  +(own?`<button class="ibtn danger" data-delalb="${safe(folder)}" aria-label="Удалить альбом">${ic('trash')}<span class="tip">Удалить альбом</span></button>`:'');
  const render=(items,title)=>{
-  if(cur.album!==folder)return;
+  if(my!==nav||cur.album!==folder)return;
   albumCache={folder,items};
   const t=title||info.title;
   if(document.activeElement!==ttl)ttl.textContent=t;
   ttl.dataset.v=t;document.title=t+' — Фото';
   touchAlbumEntry(folder,t);
   const im=items.filter(x=>x.type==='image').length,vi=items.filter(x=>x.type==='video').length,au=items.length-im-vi;
-  $('#aMeta').textContent=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
+  const meta=items.length?[im&&plural(im,['фото','фото','фото']),vi&&plural(vi,['видео','видео','видео']),au&&plural(au,['аудио','аудио','аудио'])].filter(Boolean).join(', '):'В альбоме пока ничего нет';
+  $('#aMeta').textContent=meta+(own&&items.length?' · удалится сам через 14 дней без просмотров':'');
   items.forEach(it=>{if(it.type==='video'&&it.size)VER[it.key]=it.size});
   $('#aGrid').innerHTML=items.map((x,i)=>fileCard(x,i)).join('')||'<div class="empty">Альбом пуст</div>';
+  lazyVideos($('#aGrid'));
  };
- if(seed.length)render(seed,'');
+ const first=seed.length?seed:cached;
+ if(first.length)render(first,'');
+ else{$('#aMeta').innerHTML='<span class="sk skl" style="width:150px"></span>';$('#aGrid').innerHTML=skCards(8)}
  try{
   const d=await api('/api/album?folder='+enc(folder));
+  if(my!==nav)return;
   const server=d.items||[];const keys=new Set(server.map(x=>x.key));
-  render([...server,...seed.filter(x=>!keys.has(x.key))],d.title||'');
+  const merged=[...server,...seed.filter(x=>!keys.has(x.key))];
+  if(!merged.length){
+   removeAlbumEntry(folder);albumCache=null;
+   ttl.textContent='Альбом';$('#aActs').innerHTML='';$('#upBtn').hidden=true;
+   $('#aMeta').textContent='Альбом не найден или удалён';
+   $('#aGrid').innerHTML='<div class="empty">Здесь ничего нет. Возможно, альбом удалили или он удалился сам после 14 дней без просмотров.</div>';
+   return;
+  }
+  render(merged,d.title||'');
  }catch(e){
-  if(!seed.length){$('#aMeta').textContent='Не удалось загрузить альбом: '+e.message;$('#aGrid').innerHTML=''}
+  if(my!==nav)return;
+  if(!first.length){$('#aMeta').textContent='Не удалось загрузить альбом: '+e.message;$('#aGrid').innerHTML=''}
  }
 }
+async function delAlbum(folder){
+ const n=albumCache&&albumCache.folder===folder?albumCache.items.length:0;
+ const ok=await askConfirm('Удалить альбом?',(n?'Все файлы ('+n+')':'Все файлы альбома')+' будут удалены без возможности восстановления, ссылки на альбом перестанут работать.','Удалить альбом');
+ if(!ok)return;
+ status('Удаляю альбом…');
+ try{
+  let done=false;
+  for(let i=0;i<40&&!done;i++){
+   const d=await api('/api/album/delete',{method:'POST',body:{folder},timeout:120000});
+   done=!!d.done;
+  }
+  if(!done)throw new Error('Не удалось удалить всё за один раз, нажми ещё раз');
+  removeAlbumEntry(folder);
+  try{localStorage.setItem(OWNED,JSON.stringify(getOwned().filter(x=>x!==folder)))}catch(e){}
+  albumCache=null;
+  toast('Альбом удалён');
+  go('#/');
+ }catch(e){status('Не удалось удалить альбом: '+e.message,1)}
+}
 async function showFile(ref){
+ const my=++nav;
  setView('file');
- const st=$('#stage');st.innerHTML='<div class="spin"></div>';$('#muteBox').hidden=true;
- $('#fName').textContent='';$('#fMeta').textContent='';$('#fActs').innerHTML='';
+ const st=$('#stage');st.innerHTML='<div class="sk" style="width:100%;aspect-ratio:16/9"></div>';$('#muteBox').hidden=true;
+ $('#fName').innerHTML='<span class="sk skl" style="width:220px"></span>';
+ $('#fMeta').innerHTML='<span class="sk skl" style="width:110px;height:.9em"></span>';
+ $('#fActs').innerHTML='';
  const folder=ref.folder||folderOf(ref.key||'');
  $('#fBack').href=folder?albumLink(folder):'#/';$('#fBack span').textContent=folder?'К альбому':'На главную';
  let x=null;
@@ -769,18 +837,20 @@ async function showFile(ref){
  }
  if(!x){
   for(let i=0;i<3&&!x;i++){
-   try{x=await api(ref.key?'/api/meta?key='+enc(ref.key):'/api/meta?folder='+enc(ref.folder)+'&id='+enc(ref.id))}catch(e){}
+   try{x=await api(ref.key?'/api/meta?key='+enc(ref.key):'/api/meta?folder='+enc(ref.folder)+'&id='+enc(ref.id),{timeout:10000})}catch(e){}
+   if(my!==nav)return;
    if(!x)await sleep(350);
   }
  }
- if(!x){st.innerHTML='<div class="empty" style="border:0">Файл не найден</div>';document.title='Фото';return}
+ if(my!==nav)return;
+ if(!x){$('#fName').textContent='';$('#fMeta').textContent='';st.innerHTML='<div class="empty" style="border:0">Файл не найден</div>';document.title='Фото';return}
  const key=x.key;
  const vq=x.type==='video'?(localStorage.getItem('foto_vq')||'auto'):'auto';
  const src=mediaUrl(key,false,vq);
- if(x.type==='image')st.innerHTML=`<img src="${src}" alt="${safe(x.label)}">`;
- else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${src}" playsinline preload="auto"${x.thumb?' poster="'+mediaUrl(key+'@t')+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload"><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
- else if(x.type==='audio')st.innerHTML=`<audio src="${src}" controls></audio>`;
- else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${mediaUrl(key,1)}" download>${ic('dl')}Скачать файл</a></div>`;
+ if(x.type==='image')st.innerHTML=`<img src="${safe(src)}" alt="${safe(x.label)}">`;
+ else if(x.type==='video')st.innerHTML=`<div class="vp paused${x.muted?' nomute':''}" id="vp" tabindex="0"><video src="${safe(src)}" playsinline preload="auto"${x.thumb?' poster="'+safe(mediaUrl(key+'@t'))+'"':''}${x.muted?' muted':''}></video><div class="vload" id="vload" hidden><span class="spin"></span><b id="vloadT">Загружаю видео…</b></div><button class="vp-big" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-skip vp-skip-l" aria-hidden="true"><span class="vp-skip-ico">${ic('rew')}</span><span class="vp-skip-txt">-5 сек</span></div><div class="vp-skip vp-skip-r" aria-hidden="true"><span class="vp-skip-txt">+5 сек</span><span class="vp-skip-ico">${ic('fwd')}</span></div><div class="vp-ctrl"><button class="vp-btn vp-play" type="button" aria-label="Воспроизвести">${ic('play')}</button><div class="vp-time"><span class="vp-cur">0:00</span> / <span class="vp-dur">0:00</span></div><div class="vp-bar"><div class="vp-track"><div class="vp-fill"></div></div><input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка"></div><div class="vp-vol"><button class="vp-btn vp-mute" type="button" aria-label="Звук">${ic('vol')}</button><input class="vp-vol-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость"></div><div class="vp-speed-wrap"><button class="vp-btn vp-speed" type="button" aria-label="Скорость">1×</button><div class="vp-speed-menu"><button data-rate="0.25">0.25×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="on">1×</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div></div><div class="vp-quality-wrap"><button class="vp-btn vp-quality" type="button" aria-label="Качество">Auto</button><div class="vp-quality-menu"><button data-q="auto" class="on">Auto</button><button data-q="360">360p</button><button data-q="480">480p</button><button data-q="720">720p</button><button data-q="1080">1080p</button></div></div><button class="vp-btn vp-fs" type="button" aria-label="На весь экран">${ic('fs')}</button></div></div>`;
+ else if(x.type==='audio')st.innerHTML=`<audio src="${safe(src)}" controls></audio>`;
+ else st.innerHTML=`<div class="sb" style="display:grid;place-items:center;padding:60px"><a class="btn pri" href="${safe(mediaUrl(key,1))}" download>${ic('dl')}Скачать файл</a></div>`;
  if(x.type==='video')initPlayer($('#vp'),key);
  setupMuteBox(x,key);
  const disp=niceName(x.label)||x.label;
@@ -876,16 +946,31 @@ function initPlayer(wrap,curKey){
   speedWrap=wrap.querySelector('.vp-speed-wrap'),speedMenu=wrap.querySelector('.vp-speed-menu'),
   qualityBtn=wrap.querySelector('.vp-quality'),qualityMenu=wrap.querySelector('.vp-quality-menu');
  const vload=wrap.querySelector('#vload'),vloadT=wrap.querySelector('#vloadT');
- const loadMsg=t=>{wrap.classList.toggle('loading',!!t);if(!vload)return;if(t){if(vloadT)vloadT.textContent=t;vload.hidden=false}else vload.hidden=true};
- const loadFail=()=>{if(!vload)return;if(vloadT)vloadT.textContent='Видео не загрузилось. Нажми, чтобы попробовать снова';vload.hidden=false;vload.style.pointerEvents='auto'};
- if(vload)vload.onclick=()=>{loadMsg('Загружаю видео…');vload.style.pointerEvents='none';try{v.load();v.play().catch(()=>{})}catch(e){}};
- v.addEventListener('loadeddata',()=>loadMsg(''));
- v.addEventListener('canplay',()=>loadMsg(''));
- v.addEventListener('playing',()=>loadMsg(''));
- v.addEventListener('waiting',()=>{if(v.readyState<3)loadMsg('Буферизация…')});
- v.addEventListener('ended',()=>loadMsg(''));
- v.addEventListener('error',loadFail);
- if(v.readyState>=3)loadMsg('');
+ let wd=0,wdTries=0;
+ const hideLoad=()=>{clearTimeout(wd);wdTries=0;wrap.classList.remove('loading');if(vload){vload.hidden=true;vload.style.pointerEvents='none'}};
+ const failLoad=()=>{clearTimeout(wd);wrap.classList.remove('loading');if(!vload)return;if(vloadT)vloadT.textContent='Видео не загрузилось. Нажми, чтобы попробовать снова';vload.hidden=false;vload.style.pointerEvents='auto'};
+ const armWd=()=>{
+  clearTimeout(wd);
+  wd=setTimeout(()=>{
+   if(!wrap.isConnected)return;
+   if(v.readyState>=3||(!v.paused&&v.readyState>=2)){hideLoad();return}
+   if(wdTries++<2){try{const t=v.currentTime||0;v.load();if(t)v.currentTime=t;if(!v.paused)v.play().catch(()=>{})}catch(e){}armWd()}
+   else failLoad();
+  },9000);
+ };
+ const loadMsg=t=>{
+  if(!t){hideLoad();return}
+  wrap.classList.add('loading');
+  if(vloadT)vloadT.textContent=t;
+  if(vload){vload.hidden=false;vload.style.pointerEvents='none'}
+  armWd();
+ };
+ if(vload)vload.onclick=()=>{wdTries=0;loadMsg('Загружаю видео…');try{v.load();v.play().catch(()=>{})}catch(e){}};
+ ['loadeddata','canplay','canplaythrough','playing','ended','pause','seeked'].forEach(ev=>v.addEventListener(ev,hideLoad));
+ v.addEventListener('loadedmetadata',()=>wrap.classList.add('ready'));
+ v.addEventListener('waiting',()=>{if(!v.paused&&v.readyState<3)loadMsg('Буферизация…')});
+ v.addEventListener('error',()=>{wrap.classList.add('ready');failLoad()});
+ if(v.readyState>=1)wrap.classList.add('ready');
  const fmtT=s=>{if(!isFinite(s))return'0:00';s=Math.max(0,s|0);const m=s/60|0,h=m/60|0;return(h?h+':'+String(m%60).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
  const syncPlay=()=>{const p=!v.paused;wrap.classList.toggle('playing',p);wrap.classList.toggle('paused',!p);play.innerHTML=ic(p?'pause':'play');play.setAttribute('aria-label',p?'Пауза':'Воспроизвести');play.querySelector('.i').style.marginLeft=p?'0':'2px';big.innerHTML=ic(p?'pause':'play');big.querySelector('.i').style.marginLeft=p?'0':'3px'};
  let seeking=false,rafId=0;
@@ -1039,7 +1124,7 @@ async function uploadFile(key,file,ct,name,onBytes,sig){
  };
  try{
   await Promise.all(Array.from({length:Math.min(CONC,n)},worker));
-  await api('/api/upload/complete',{method:'POST',body:{key,uploadId:c.uploadId,parts},signal:sig});
+  await api('/api/upload/complete',{method:'POST',body:{key,uploadId:c.uploadId,parts},signal:sig,timeout:180000});
  }catch(e){
   api('/api/upload/abort',{method:'POST',body:{key,uploadId:c.uploadId}}).catch(()=>{});
   throw e;
@@ -1222,6 +1307,7 @@ document.addEventListener('click',e=>{
   });
   return;
  }
+ const da=e.target.closest('[data-delalb]');if(da){e.preventDefault();delAlbum(da.dataset.delalb);return}
  const o=e.target.closest('[data-open]');if(o){pick();return}
 });
 addEventListener('hashchange',route);
