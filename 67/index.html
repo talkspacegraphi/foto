@@ -25,10 +25,6 @@ video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;backgroun
 <div class="msg" id="msg"></div>
 <script>
 const API='https://foto-api.gdfhgdfdgd.workers.dev';
-// Для «67»:
-// const VIDEO='/cdi5h4iuso/vvq913qs-gazan_-_67_six_seven___official_music_video_2160p.mp4';
-// Для «ДИНАСТИЯ»:
-// const VIDEO='/cdi5h4iuso/vn9x3137-villian_madk1d_-_2_ft._2026_1080p.mp4';
 const VIDEO='/cdi5h4iuso/vvq913qs-gazan_-_67_six_seven___official_music_video_2160p.mp4';
 
 const v=document.getElementById('v');
@@ -37,59 +33,41 @@ const msg=document.getElementById('msg');
 const qs=new URLSearchParams(location.search);
 const key=(qs.get('v')||VIDEO||'').trim();
 
-let triedAudible=false;
-let started=false;
-
 const show=t=>{msg.textContent=t;msg.classList.add('on');hint.classList.remove('on')};
-const syncHint=()=>{
-  if(!v.muted && v.volume>0 && !v.paused){
-    hint.classList.remove('on');
-  }
-};
-
-const unmuteNow=()=>{
-  v.muted=false;
-  v.volume=1;
-  hint.classList.remove('on');
-  if(v.paused) v.play().catch(()=>{});
-};
-
-const tryPlay=async()=>{
-  if(started && !v.paused) return;
-  if(!triedAudible){
-    triedAudible=true;
-    v.muted=false;
-    v.volume=1;
-    try{
-      await v.play();
-      started=true;
-      hint.classList.remove('on');
-      return;
-    }catch(_){}
-  }
-  v.muted=true;
-  try{
-    await v.play();
-    started=true;
-  }catch(_){}
-  if(v.muted) hint.classList.add('on');
-};
 
 if(!key){
   show('Видео ещё не привязано. Загрузи его через сайт и вставь ключ в этот файл.');
 }else{
   v.src=API+'/m/'+key.split('/').filter(Boolean).map(encodeURIComponent).join('/');
   v.addEventListener('error',()=>show('Видео не нашлось — возможно, ссылка устарела.'));
-  v.addEventListener('volumechange',syncHint);
-  v.addEventListener('playing',syncHint);
-  v.addEventListener('loadedmetadata',()=>{ if(!started) tryPlay(); },{once:true});
-  v.addEventListener('canplay',()=>{ if(!started) tryPlay(); },{once:true});
-  tryPlay();
 
-  for(const ev of ['pointerdown','mousedown','touchstart','keydown','click']){
-    window.addEventListener(ev,unmuteNow,{passive:true});
-  }
-  hint.addEventListener('click',e=>{ e.stopPropagation(); unmuteNow(); });
+  const unlockSound=()=>{
+    v.muted=false;
+    v.volume=1;
+    if(v.paused) v.play().catch(()=>{});
+    hint.classList.remove('on');
+    ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.removeEventListener(ev,unlockSound));
+  };
+
+  const start=()=>{
+    v.muted=false;
+    v.volume=1;
+    v.play().then(()=>{
+      hint.classList.remove('on');
+    }).catch(()=>{
+      v.muted=true;
+      v.play().catch(()=>{});
+      hint.classList.add('on');
+      ['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,unlockSound,{passive:true}));
+    });
+  };
+
+  v.addEventListener('loadeddata',()=>{ if(v.paused) start(); },{once:true});
+  v.addEventListener('canplay',()=>{ if(v.paused) start(); },{once:true});
+  start();
+
+  hint.addEventListener('click',unlockSound);
+  v.addEventListener('click',()=>{ if(v.paused) v.play().catch(()=>{}); });
 }
 </script>
 </body>
