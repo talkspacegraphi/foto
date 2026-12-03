@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="Загрузи фото и видео, скопируй ссылку и отправь. Видео до 5 ГБ.">
+<meta property="og:title" content="Фото — фото и видео одной ссылкой">
+<meta property="og:description" content="Загрузи файлы, скопируй ссылку и отправь. Видео до 5 ГБ.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://talkspacegraphi.github.io/foto/">
+<meta property="og:image" content="https://talkspacegraphi.github.io/foto/assets/apple-touch-icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://talkspacegraphi.github.io/foto/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://foto-api.gdfhgdfdgd.workers.dev; media-src 'self' blob: https://foto-api.gdfhgdfdgd.workers.dev; connect-src 'self' blob: https://foto-api.gdfhgdfdgd.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -389,6 +397,18 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 @media(hover:none),(max-width:720px){.card,.card *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 
 .news li.ver{padding-left:0;margin-top:4px}.news li.ver::before{display:none}.news li.ver b{display:inline-block;font:800 10px/1 Unbounded,Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;border:1px solid var(--line2);border-radius:999px}.news li.ver span{display:inline;margin-left:8px}
+
+.news.fold li.old{display:none}
+.nmore{margin-top:12px;width:100%;padding:8px 12px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--mut);font:700 11px/1 Unbounded,Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.nmore:hover{color:var(--fg)}
+@media (max-width:640px){
+ .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}
+ .cb,.vp-big,.vp-skip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .ov,.veil{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view:not([hidden]){animation:viewIn .22s ease both}
+@media (prefers-reduced-motion:reduce){.view:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
@@ -426,28 +446,29 @@ h1{font:800 clamp(36px,8vw,68px)/1.02 Unbounded,Manrope,sans-serif;letter-spacin
 
      <main class="view" id="vHome" hidden>
 <div class="homeCols">
- <aside class="news" aria-label="Список обновлений">
+ <aside class="news fold" aria-label="Список обновлений">
   <div class="nh"><h2>Обновления</h2><p>версия 1.3</p></div>
   <ol>
     <li class="ver"><b>Версия 1.3</b><span>Видео и превью</span></li>
     <li><b>Видео стартует быстрее</b></li>
     <li><b>Превью создаются сами</b></li>
     <li><b>Большие фото сжимаются</b></li>
-    <li class="ver"><b>Версия 1.2</b><span>Скорость загрузки</span></li>
-    <li><b>Мелкие файлы грузятся быстрее</b></li>
-    <li><b>Пять файлов одновременно</b></li>
-    <li><b>Стабильные большие альбомы</b></li>
-    <li><b>Видео подгружается заранее</b></li>
-    <li class="ver"><b>Версия 1.1</b><span>Защита и плавность</span></li>
-    <li><b>Метаданные из фото удаляются</b></li>
-    <li><b>Суточный лимит загрузки</b></li>
-    <li><b>Меньше лагов на телефонах</b></li>
-    <li><b>Установка как приложение</b></li>
-    <li class="ver"><b>Версия 1.0</b><span>Первый выпуск</span></li>
-    <li><b>Удаление альбома</b></li>
-    <li><b>Автоудаление через 14 дней</b></li>
-    <li><b>Звук реально вырезается</b></li>
+    <li class="ver old"><b>Версия 1.2</b><span>Скорость загрузки</span></li>
+    <li class="old"><b>Мелкие файлы грузятся быстрее</b></li>
+    <li class="old"><b>Пять файлов одновременно</b></li>
+    <li class="old"><b>Стабильные большие альбомы</b></li>
+    <li class="old"><b>Видео подгружается заранее</b></li>
+    <li class="ver old"><b>Версия 1.1</b><span>Защита и плавность</span></li>
+    <li class="old"><b>Метаданные из фото удаляются</b></li>
+    <li class="old"><b>Суточный лимит загрузки</b></li>
+    <li class="old"><b>Меньше лагов на телефонах</b></li>
+    <li class="old"><b>Установка как приложение</b></li>
+    <li class="ver old"><b>Версия 1.0</b><span>Первый выпуск</span></li>
+    <li class="old"><b>Удаление альбома</b></li>
+    <li class="old"><b>Автоудаление через 14 дней</b></li>
+    <li class="old"><b>Звук реально вырезается</b></li>
    </ol>
+  <button class="nmore" id="nmore" type="button" aria-expanded="false">Все версии</button>
  </aside>
  <section class="home">
   <h1>Фото и видео<br>одной ссылкой</h1>
@@ -2195,6 +2216,10 @@ async function backfillThumbs(folder,items){
 }
 // ---- PWA ----
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+(function(){var b=document.getElementById('nmore'),n=document.querySelector('.news');if(!b||!n)return;
+b.addEventListener('click',function(){var f=n.classList.toggle('fold');b.textContent=f?'Все версии':'Свернуть';b.setAttribute('aria-expanded',String(!f))})})();
 </script>
 </body>
 </html>
